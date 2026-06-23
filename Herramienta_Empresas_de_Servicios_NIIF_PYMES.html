@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empresas de Servicios asociados a Costos · Herramienta Contable NIIF para las PYMES</title>
+<style>
+  :root{
+    --azul:#0f3d5c; --azul2:#155b86; --acento:#16a085; --acento2:#1abc9c;
+    --debe:#1d6fb8; --haber:#b8531d; --bg:#eef2f5; --panel:#ffffff;
+    --linea:#d9e2e8; --txt:#1f2a30; --suave:#5b6b73; --rojo:#c0392b; --ok:#1e8449;
+    --amar:#fff7e0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5}
+  header{background:linear-gradient(120deg,var(--azul),var(--azul2));color:#fff;padding:18px 22px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header h1{margin:0;font-size:21px;font-weight:600}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .barra .empresa{flex:1;min-width:220px}
+  .barra input{padding:7px 9px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;border-radius:6px;font-size:13px;width:100%}
+  .barra input::placeholder{color:rgba(255,255,255,.7)}
+  .acciones{display:flex;flex-wrap:wrap;gap:8px}
+  button{cursor:pointer;border:none;border-radius:6px;padding:8px 13px;font-size:13px;font-weight:600;transition:.15s}
+  button:hover{filter:brightness(1.08)}
+  .btn-ej{background:var(--acento);color:#fff}
+  .menu-ej{position:relative;display:inline-block}
+  .menu-ej-lista{display:none;position:absolute;top:112%;left:0;background:#fff;border:1px solid var(--linea);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:60;min-width:270px;overflow:hidden}
+  .menu-ej-lista.abierto{display:block}
+  .menu-item{display:block;width:100%;text-align:left;background:none;color:var(--azul);border:none;border-bottom:1px solid var(--linea);border-radius:0;padding:11px 14px;font-size:13px;font-weight:600}
+  .menu-item:last-child{border-bottom:none}
+  .menu-item:hover{background:#eaf3ef}
+  .acc{border:1px solid var(--linea);border-radius:9px;margin-bottom:11px;overflow:hidden;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+  .acc-head{width:100%;text-align:left;background:#f1f5f8;color:var(--azul);border:none;border-radius:0;padding:14px 16px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .acc-head:hover{background:#e6eef3}
+  .acc-head .chev{transition:transform .25s;font-size:12px;color:var(--acento)}
+  .acc.abierto .acc-head{color:var(--azul2);background:#e9f4f0}
+  .acc.abierto .acc-head .chev{transform:rotate(180deg)}
+  .acc-body{display:none;padding:6px 16px 16px}
+  .acc.abierto .acc-body{display:block;animation:fade .25s}
+  @media print{.acc-body{display:block!important}.acc-head .chev{display:none}}
+  .btn-limpiar{background:#e74c3c;color:#fff}
+  .btn-exp{background:#f0f3f5;color:var(--azul)}
+  .btn-pr{background:#34495e;color:#fff}
+  nav{display:flex;flex-wrap:wrap;background:var(--panel);border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:20}
+  nav button{background:none;border:none;border-radius:0;padding:13px 16px;color:var(--suave);font-weight:600;border-bottom:3px solid transparent}
+  nav button.activo{color:var(--azul);border-bottom-color:var(--acento)}
+  nav button:hover{background:#f4f7f9}
+  main{max-width:1180px;margin:0 auto;padding:22px 18px 70px}
+  section{display:none;animation:fade .25s}
+  section.activo{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  h2{color:var(--azul);font-size:19px;margin:0 0 4px;border-bottom:2px solid var(--linea);padding-bottom:8px}
+  h3{color:var(--azul2);font-size:15px;margin:22px 0 8px}
+  .card{background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:18px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+  th,td{border:1px solid var(--linea);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#f1f5f8;color:var(--azul);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .debe{color:var(--debe)}
+  .haber{color:var(--haber)}
+  tr.total td{font-weight:700;background:#eef6f3}
+  tr.ajuste{background:#fff9ec}
+  tr.cierre{background:#f0ecfa}
+  .pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:600}
+  .pill.op{background:#e3f0fb;color:#1d6fb8}
+  .pill.aj{background:#fdf0d5;color:#9a6b00}
+  .pill.ci{background:#ece4fb;color:#6c3fc4}
+  .sem{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:700;white-space:nowrap}
+  .sem::before{content:"●  ";font-size:11px}
+  .sem.verde{background:#e3f6e9;color:#1e8449}
+  .sem.amarillo{background:#fdf3d7;color:#9a6b00}
+  .sem.rojo{background:#fbe3e0;color:#c0392b}
+  .sem.gris{background:#eceff1;color:#5b6b73}
+  .leyenda-sem{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 12px;font-size:12px}
+  .badge{display:inline-block;background:var(--acento);color:#fff;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700}
+  label{font-size:12px;font-weight:600;color:var(--suave);display:block;margin-bottom:3px}
+  input.f,select.f,textarea.f{width:100%;padding:7px 9px;border:1px solid var(--linea);border-radius:6px;font-size:13px;background:#fff;font-family:inherit}
+  .linea-asiento{display:grid;grid-template-columns:2.4fr 1fr 1fr auto;gap:8px;margin-bottom:6px;align-items:center}
+  .mini{background:#f0f3f5;color:var(--azul);padding:5px 9px;font-size:12px}
+  .mini.del{background:#fdecea;color:var(--rojo)}
+  .ok-msg{color:var(--ok);font-weight:600}
+  .err-msg{color:var(--rojo);font-weight:600}
+  .ayuda{font-size:12.5px;color:var(--suave);background:#f6f9fb;border-left:3px solid var(--acento);padding:9px 12px;border-radius:0 6px 6px 0;margin:8px 0}
+  ul.lista li{margin-bottom:6px}
+  .mayor-cuenta{border:1px solid var(--linea);border-radius:8px;margin-bottom:12px;overflow:hidden}
+  .mayor-cuenta .cab{background:#f1f5f8;padding:7px 11px;font-weight:600;color:var(--azul);display:flex;justify-content:space-between}
+  .ref{font-size:12.5px;color:var(--txt);margin-bottom:10px;padding-left:22px;text-indent:-22px}
+  .nota{font-size:11.5px;color:var(--suave);font-style:italic}
+  .kpi{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+  .kpi div{background:#f1f7f5;border:1px solid #d4e8e1;border-radius:8px;padding:10px 14px;min-width:150px}
+  .kpi b{display:block;font-size:19px;color:var(--azul)}
+  .kpi span{font-size:11.5px;color:var(--suave)}
+  .estado-equil{font-weight:700}
+  .footer-note{font-size:11.5px;color:var(--suave);text-align:center;margin-top:30px}
+  @media print{nav,header .acciones,header .barra .acciones,.no-print{display:none!important}section{display:block!important}header{background:var(--azul)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Empresas de Servicios asociados a Costos · Ciclo Contable bajo NIIF para las PYMES — Costa Rica</h1>
+  <p>Herramienta interactiva y didáctica · Diario → Mayorización → Balance de comprobación → Ajustes y cierre → Estados financieros · Moneda: colón costarricense (₡)</p>
+  <div class="barra">
+    <div class="empresa">
+      <input id="nomEmpresa" placeholder="Nombre de la empresa de servicios">
+    </div>
+    <div class="empresa" style="max-width:220px">
+      <input id="periodo" placeholder="Período contable (ej. junio 2026)">
+    </div>
+    <div class="acciones">
+      <div class="menu-ej">
+        <button class="btn-ej" onclick="toggleMenuEj(event)">▶ Cargar ejemplo ▾</button>
+        <div id="menuEj" class="menu-ej-lista">
+          <button class="menu-item" onclick="cargarEjemplo('andina')">Ejemplo 1 · Despacho contable ANDINA S.A.</button>
+          <button class="menu-item" onclick="cargarEjemplo('contasoluciones')">Ejemplo 2 · Asesores CONTASOLUCIONES S.A.</button>
+        </div>
+      </div>
+      <button class="btn-limpiar" onclick="limpiarTodo()">🧹 Limpiar todo</button>
+      <button class="btn-exp" onclick="exportar()">⬇ Exportar</button>
+      <button class="btn-exp" onclick="document.getElementById('imp').click()">⬆ Importar</button>
+      <input type="file" id="imp" accept="application/json" style="display:none" onchange="importar(event)">
+      <button class="btn-pr" onclick="window.print()">🖨 Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<nav id="nav"></nav>
+<main>
+
+<!-- 1. CONCEPTOS -->
+<section id="conceptos" class="activo">
+  <h2>1. Empresas de servicios asociados a costos — Definición y características</h2>
+  <p class="nota" style="margin:6px 0 14px">Haga clic en cada apartado para desplegar su contenido.</p>
+
+  <div class="acc abierto">
+    <button class="acc-head" onclick="toggleAcc(this)"><span>📘 Definición</span><span class="chev">▼</span></button>
+    <div class="acc-body">
+      <p>Una <b>empresa de servicios</b> es aquella cuya actividad económica principal consiste en la <b>prestación de servicios</b> (intangibles) a terceros, en lugar de comercializar bienes físicos. Cuando hablamos de servicios <b>asociados a costos</b>, nos referimos a entidades que, para generar el servicio, <b>consumen recursos identificables y cuantificables</b> —principalmente mano de obra directa (honorarios del personal técnico/profesional), materiales o suministros y otros costos directos— que se acumulan como <b>costo del servicio prestado</b>.</p>
+      <div class="ayuda">Bajo <b>NIIF para las PYMES</b>, los ingresos por prestación de servicios se reconocen conforme a la <b>Sección 23 — Ingresos de Actividades Ordinarias</b> (método del grado de avance / terminación), y los costos atribuibles a esos servicios se reconocen en el mismo período en que se reconoce el ingreso, aplicando la base contable de acumulación (devengo) de la <b>Sección 2 — Conceptos y Principios Generales</b>.</div>
+    </div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head" onclick="toggleAcc(this)"><span>🇨🇷 Marco contable y legal en Costa Rica</span><span class="chev">▼</span></button>
+    <div class="acc-body">
+      <div class="ayuda" style="border-left-color:#c0392b"><b>Marco legal en Costa Rica:</b> el Colegio de Contadores Públicos de Costa Rica adoptó las NIIF para las PYMES como marco contable para las entidades que califican como pequeñas y medianas. La actividad de servicios está además regulada por el <b>Código de Comercio</b> (obligación de llevar contabilidad), el <b>Código de Normas y Procedimientos Tributarios (CNPT)</b> y, en materia de impuestos, por la <b>Ley del Impuesto sobre el Valor Agregado — IVA (Ley 9635)</b>, con tarifa general del <b>13%</b> sobre los servicios, y la <b>Ley del Impuesto sobre la Renta (Ley 7092)</b>, cuyas tarifas para personas jurídicas se aplican por <b>tramos</b> de renta neta (5%, 10%, 15% y 20% para entidades cuya renta bruta no supere ₡119.174.000 en el período fiscal 2026; 30% general si lo supera).</div>
+    </div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head" onclick="toggleAcc(this)"><span>✅ Características principales</span><span class="chev">▼</span></button>
+    <div class="acc-body">
+      <ul class="lista">
+        <li><b>Producto intangible:</b> el servicio no es almacenable como inventario de producto terminado.</li>
+        <li><b>Costo del servicio:</b> se acumulan mano de obra directa, materiales/suministros y costos indirectos atribuibles a la prestación.</li>
+        <li><b>Correlación ingreso–costo:</b> el costo del servicio se enfrenta al ingreso del mismo período (base de devengo).</li>
+        <li><b>Estructura de resultados:</b> Ingresos por servicios − Costo de los servicios prestados = <b>Utilidad bruta</b>; luego se restan los gastos de operación.</li>
+        <li><b>Distinción costo vs. gasto:</b> el <b>costo</b> está directamente vinculado a generar el servicio facturado; el <b>gasto</b> corresponde a funciones de administración y ventas no atribuibles directamente al servicio.</li>
+        <li><b>Capital intensivo en talento humano:</b> el componente de mano de obra suele ser el costo más relevante.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head" onclick="toggleAcc(this)"><span>⚖️ Diferencia entre Costo y Gasto</span><span class="chev">▼</span></button>
+    <div class="acc-body">
+      <table>
+        <tr><th>Concepto</th><th>COSTO del servicio (Cta. 5)</th><th>GASTO operativo (Cta. 6)</th></tr>
+        <tr><td>Naturaleza</td><td>Recurso consumido para <b>producir/prestar</b> el servicio facturado</td><td>Recurso consumido en <b>administración y ventas</b></td></tr>
+        <tr><td>Ejemplos</td><td>Honorarios del personal técnico (MOD), suministros consumidos en el servicio</td><td>Sueldos administrativos, arriendo de oficina, depreciación, servicios básicos</td></tr>
+        <tr><td>Ubicación en el Estado de Resultados</td><td>Antes de la utilidad bruta</td><td>Después de la utilidad bruta</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="acc">
+    <button class="acc-head" onclick="toggleAcc(this)"><span>🔄 El ciclo contable que aplica esta herramienta</span><span class="chev">▼</span></button>
+    <div class="acc-body">
+      <div class="grid3">
+        <div class="kpi"><div><b>1</b><span>Reconocimiento en el Libro Diario (asientos)</span></div></div>
+        <div class="kpi"><div><b>2</b><span>Mayorización (Libro Mayor)</span></div></div>
+        <div class="kpi"><div><b>3</b><span>Balance de comprobación</span></div></div>
+        <div class="kpi"><div><b>4</b><span>Asientos de ajuste</span></div></div>
+        <div class="kpi"><div><b>5</b><span>Asientos de cierre</span></div></div>
+        <div class="kpi"><div><b>6</b><span>Estados financieros</span></div></div>
+      </div>
+      <p class="nota">Sugerencia didáctica: pulse <b>“▶ Cargar ejemplo”</b> (arriba) para ver un caso completo precargado y resuelto; luego use <b>“🧹 Limpiar todo”</b> para resolver su propio ejercicio desde cero.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. PLAN DE CUENTAS -->
+<section id="plan">
+  <h2>2. Plan de cuentas (catálogo)</h2>
+  <div class="card">
+    <p class="ayuda">El plan de cuentas clasifica cada cuenta por <b>elemento</b> y <b>naturaleza</b>; esta clasificación permite que la herramienta genere automáticamente el balance de comprobación y los estados financieros. Puede agregar cuentas propias.</p>
+    <div class="grid2" style="grid-template-columns:1.2fr 2fr;align-items:end">
+      <div>
+        <label>Código</label><input class="f" id="ncCod" placeholder="Ej. 1105">
+      </div>
+      <div>
+        <label>Nombre de la cuenta</label><input class="f" id="ncNom" placeholder="Ej. Documentos por cobrar">
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:10px">
+      <div><label>Elemento</label>
+        <select class="f" id="ncTipo">
+          <option value="activo">Activo</option>
+          <option value="pasivo">Pasivo</option>
+          <option value="patrimonio">Patrimonio</option>
+          <option value="ingreso">Ingreso</option>
+          <option value="costo">Costo del servicio</option>
+          <option value="gasto">Gasto</option>
+        </select>
+      </div>
+      <div><label>Grupo (para estados)</label>
+        <select class="f" id="ncGrupo">
+          <option value="corriente">Corriente</option>
+          <option value="no_corriente">No corriente</option>
+          <option value="na">No aplica</option>
+        </select>
+      </div>
+      <div><label>¿Cuenta de valuación / contraria?</label>
+        <select class="f" id="ncContra"><option value="no">No</option><option value="si">Sí (resta a su grupo)</option></select>
+      </div>
+    </div>
+    <button class="btn-ej" style="margin-top:12px" onclick="agregarCuenta()">+ Agregar cuenta</button>
+    <span id="ncMsg"></span>
+  </div>
+  <div class="card"><div id="tablaPlan"></div></div>
+</section>
+
+<!-- 3. LIBRO DIARIO -->
+<section id="diario">
+  <h2>3. Libro Diario — Registro de asientos</h2>
+  <div class="card">
+    <p class="ayuda">Registre cada transacción con sus líneas al <b>Debe</b> y al <b>Haber</b>. El asiento solo se guarda si está <b>cuadrado</b> (Debe = Haber), respetando la partida doble. Marque el <b>tipo</b> de asiento: operativo, de ajuste o de cierre.</p>
+    <div class="grid3">
+      <div><label>Fecha</label><input class="f" type="date" id="asFecha"></div>
+      <div><label>Tipo de asiento</label>
+        <select class="f" id="asTipo">
+          <option value="operativo">Operativo (del período)</option>
+          <option value="ajuste">De ajuste</option>
+          <option value="cierre">De cierre</option>
+        </select>
+      </div>
+      <div><label>N.° / Glosa breve</label><input class="f" id="asGlosa" placeholder="Ej. Prestación de servicios al contado"></div>
+    </div>
+    <h3>Líneas del asiento</h3>
+    <div id="lineas"></div>
+    <button class="mini" onclick="addLinea()">+ Agregar línea</button>
+    <div style="margin-top:10px;font-weight:600">
+      Sumas: <span class="debe">Debe </span><span id="sumDebe" class="debe">0,00</span> &nbsp;|&nbsp;
+      <span class="haber">Haber </span><span id="sumHaber" class="haber">0,00</span>
+      <span id="cuadre"></span>
+    </div>
+    <button class="btn-ej" style="margin-top:12px" onclick="guardarAsiento()">💾 Guardar asiento</button>
+    <span id="asMsg"></span>
+  </div>
+  <div class="card">
+    <h3>Asientos registrados</h3>
+    <div id="listaAsientos"></div>
+  </div>
+</section>
+
+<!-- 4. MAYOR -->
+<section id="mayor">
+  <h2>4. Mayorización — Libro Mayor</h2>
+  <p class="ayuda">Cada cuenta acumula sus movimientos del Debe y del Haber para determinar su <b>saldo</b>. Incluye asientos operativos y de ajuste (saldos previos al cierre).</p>
+  <div id="contMayor"></div>
+</section>
+
+<!-- 5. BALANCE COMPROBACION -->
+<section id="balance">
+  <h2>5. Balance de comprobación</h2>
+  <p class="ayuda">Resume las <b>sumas</b> (Debe/Haber) y los <b>saldos</b> (deudor/acreedor) de todas las cuentas. Verifica el cumplimiento de la partida doble: total Debe = total Haber. Incluye operativos y ajustes.</p>
+  <div class="card"><div id="tablaBalance"></div></div>
+</section>
+
+<!-- 6. AJUSTES Y CIERRE -->
+<section id="ajustes">
+  <h2>6. Asientos de ajuste y de cierre</h2>
+  <div class="card">
+    <h3>Asientos de ajuste registrados</h3>
+    <p class="ayuda">Los ajustes aplican el <b>devengo</b> (Sección 2 NIIF PYMES): depreciaciones (Sección 17), consumo de suministros, devengo de arriendos pagados por anticipado, gastos acumulados por pagar, etc. Regístrelos en la pestaña <b>Libro Diario</b> marcando el tipo “De ajuste”.</p>
+    <div id="listaAjustes"></div>
+  </div>
+  <div class="card">
+    <h3>Asientos de cierre registrados</h3>
+    <p class="ayuda">Los asientos de <b>cierre</b> cancelan las cuentas de resultado (ingresos, costos y gastos) contra una cuenta de <b>Resumen de resultados</b>, trasladando la utilidad o pérdida al patrimonio. Regístrelos marcando el tipo “De cierre”.</p>
+    <div id="listaCierre"></div>
+  </div>
+  <div class="card">
+    <p class="ayuda">Las <b>declaraciones automáticas del IVA y del impuesto sobre la renta</b>, junto con los <b>comprobantes electrónicos v4.4</b>, se trasladaron a la pestaña <b>«9 · Comprobantes y Declaraciones»</b>.</p>
+  </div>
+  <div class="card">
+    <h3>Asistente: generar asientos de cierre sugeridos</h3>
+    <p class="nota">Genera automáticamente, a partir de los saldos actuales, las propuestas de cierre de ingresos, costos y gastos contra la cuenta “Resumen de resultados (Pérdidas y ganancias)”. Revíselas antes de guardarlas.</p>
+    <button class="btn-ej" onclick="sugerirCierre()">⚙ Generar asientos de cierre</button>
+    <span id="cierreMsg"></span>
+  </div>
+</section>
+
+<!-- 7. ESTADOS FINANCIEROS -->
+<section id="estados">
+  <h2>7. Estados financieros (NIIF para las PYMES)</h2>
+  <p class="ayuda">Elaborados con los saldos ajustados (operativos + ajustes), conforme a la <b>Sección 5 — Estado del Resultado Integral</b> y la <b>Sección 4 — Estado de Situación Financiera</b> de la NIIF para las PYMES.</p>
+  <div class="card"><div id="estResultados"></div></div>
+  <div class="card"><div id="estSituacion"></div></div>
+</section>
+
+<!-- 8. INDICADORES KPI -->
+<section id="kpi">
+  <h2>8. Indicadores de desempeño (KPI)</h2>
+  <p class="ayuda">Indicadores calculados automáticamente con los saldos del período (operativos + ajustes) para <b>cualquier caso</b> que usted registre. Los KPI financieros miden rentabilidad, liquidez y endeudamiento; los KPI de costos analizan la estructura del costo del servicio, propia de una empresa de servicios asociados a costos.</p>
+  <div class="leyenda-sem">
+    <span class="sem verde">Óptimo</span>
+    <span class="sem amarillo">Aceptable / a vigilar</span>
+    <span class="sem rojo">Crítico</span>
+    <span class="sem gris">Informativo</span>
+  </div>
+  <p class="nota">El semáforo usa <b>rangos de referencia generales</b>. Cada sector tiene parámetros propios: interprételos según la realidad de la empresa.</p>
+
+  <div class="acc">
+    <button class="acc-head" onclick="toggleAcc(this)"><span>📖 ¿Qué significa cada KPI? (haga clic para ver las explicaciones)</span><span class="chev">▼</span></button>
+    <div class="acc-body">
+      <h3 style="margin-top:4px">KPI financieros</h3>
+      <ul class="lista">
+        <li><b>Margen bruto.</b> Porcentaje del ingreso que queda después de pagar el costo directo del servicio. Mide cuán rentable es el servicio antes de los gastos de administración. Fórmula: Utilidad bruta ÷ Ingresos.</li>
+        <li><b>Margen operativo.</b> Rentabilidad de la operación una vez restados los gastos de operación, antes del impuesto. Indica la eficiencia del negocio en su giro habitual. Fórmula: Resultado antes de impuesto ÷ Ingresos.</li>
+        <li><b>Margen neto.</b> Ganancia final por cada colón vendido, ya descontados costos, gastos e impuesto sobre la renta. Es la rentabilidad “de fondo”. Fórmula: Utilidad neta ÷ Ingresos.</li>
+        <li><b>Rentabilidad del activo (ROA).</b> Cuánta utilidad genera la empresa por cada colón invertido en activos. Mide la eficiencia en el uso de los recursos. Fórmula: Utilidad neta ÷ Activo total.</li>
+        <li><b>Rentabilidad del patrimonio (ROE).</b> Rendimiento que obtienen los socios sobre el capital que aportaron. Fórmula: Utilidad neta ÷ Patrimonio.</li>
+        <li><b>Liquidez corriente.</b> Veces que el activo corriente cubre las deudas de corto plazo. Un valor mayor que 1 indica capacidad de pago inmediata. Fórmula: Activo corriente ÷ Pasivo corriente.</li>
+        <li><b>Capital de trabajo.</b> Recursos netos disponibles para operar en el corto plazo. Positivo es saludable; negativo advierte problemas de liquidez. Fórmula: Activo corriente − Pasivo corriente.</li>
+        <li><b>Razón de endeudamiento.</b> Proporción del activo financiada con deuda (terceros). A mayor valor, mayor riesgo financiero. Fórmula: Pasivo total ÷ Activo total.</li>
+        <li><b>Autonomía financiera.</b> Proporción del activo financiada por los socios (patrimonio). Complementa al endeudamiento; a mayor valor, mayor solidez. Fórmula: Patrimonio ÷ Activo total.</li>
+      </ul>
+      <h3>KPI de costos (propios de una empresa de servicios asociados a costos)</h3>
+      <ul class="lista">
+        <li><b>Costo de servicios / Ingresos.</b> Qué parte de la facturación se consume en el costo directo de prestar el servicio. Cuanto menor, más eficiente la prestación. Fórmula: Costo de los servicios ÷ Ingresos.</li>
+        <li><b>Costo de mano de obra directa / Ingresos.</b> Intensidad de la mano de obra (honorarios del personal técnico) sobre el ingreso. En servicios suele ser el componente más alto. Fórmula: MOD ÷ Ingresos.</li>
+        <li><b>Suministros consumidos / Ingresos.</b> Peso de los materiales o insumos usados en el servicio respecto del ingreso. Fórmula: Suministros consumidos ÷ Ingresos.</li>
+        <li><b>Participación de la MOD en el costo.</b> Qué porcentaje del costo total del servicio corresponde a mano de obra. Es un dato de estructura (informativo), revela cuán intensivo en talento humano es el servicio. Fórmula: MOD ÷ Costo total del servicio.</li>
+        <li><b>Participación de suministros en el costo.</b> Qué porcentaje del costo del servicio son materiales. Dato de estructura (informativo). Fórmula: Suministros ÷ Costo total del servicio.</li>
+        <li><b>Gastos de operación / Ingresos.</b> Peso de los gastos de administración y ventas (no atribuibles directamente al servicio) sobre el ingreso. Fórmula: Gastos de operación ÷ Ingresos.</li>
+        <li><b>Índice de eficiencia operativa.</b> Costo total (costo del servicio + gastos de operación) necesario para generar el ingreso. Cuanto más bajo, más eficiente la empresa. Fórmula: (Costo + Gastos de operación) ÷ Ingresos.</li>
+        <li><b>Productividad de la mano de obra.</b> Colones de ingreso generados por cada colón invertido en mano de obra directa. Debe ser mayor que 1 para que la MOD sea rentable. Fórmula: Ingresos ÷ MOD.</li>
+        <li><b>Costo por colón de ingreso.</b> Costo directo del servicio incurrido por cada ₡1 facturado. Es la versión “en razón” del costo sobre ingresos. Fórmula: Costo de los servicios ÷ Ingresos.</li>
+      </ul>
+      <p class="nota">Recuerde: estos indicadores y sus explicaciones aplican a cualquier caso que registre en la herramienta; los valores se recalculan con sus propios datos.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Resumen ejecutivo</h3>
+    <div id="kpiResumen" class="kpi"></div>
+  </div>
+  <div class="card">
+    <h3>Comprobación del IVA del período (Ley 9635)</h3>
+    <p class="ayuda">El IVA por pagar se origina en el <b>débito fiscal de las ventas/ingresos</b> y se disminuye con el <b>crédito fiscal de las compras/gastos</b>: <b>IVA por pagar = débito − crédito</b>.</p>
+    <div id="ivaComprob"></div>
+  </div>
+  <div class="card">
+    <h3>A. KPI financieros principales</h3>
+    <div id="kpiFin"></div>
+  </div>
+  <div class="card">
+    <h3>B. KPI de costos</h3>
+    <div id="kpiCostos"></div>
+  </div>
+  <p class="nota">Nota: los indicadores se actualizan al registrar o modificar asientos. Los porcentajes se calculan sobre los ingresos por servicios, salvo indicación distinta.</p>
+</section>
+
+<!-- 9. COMPROBANTES Y DECLARACIONES -->
+<section id="comprob">
+  <h2>9. Comprobantes electrónicos y Declaraciones tributarias (Costa Rica)</h2>
+  <p class="ayuda">A partir de los ingresos (respaldados con comprobantes electrónicos emitidos) y de los gastos/compras (respaldados con comprobantes recibidos), la herramienta arma <b>automáticamente</b> la Declaración del IVA (<b>IVA-01</b>, formulario n.º 150 — antes D-104) y la Declaración del Impuesto sobre las Utilidades (<b>ISU01/ISU02</b>, formularios n.º 101/102 — antes D-101), conforme a la nueva codificación de la plataforma <b>TRIBU-CR</b> (MH-DGT-RES-0033-2025).</p>
+
+  <div class="acc">
+    <button class="acc-head" onclick="toggleAcc(this)"><span>🧾 Comprobantes electrónicos · versión 4.4 (haga clic para ver)</span><span class="chev">▼</span></button>
+    <div class="acc-body">
+      <p>El <b>comprobante electrónico (CE)</b> es la evolución digital de la factura en papel: un documento en formato <b>XML</b> generado, firmado y transmitido electrónicamente, que respalda la venta de bienes y la prestación de servicios y garantiza la autenticidad e integridad de su contenido.</p>
+      <h3>Fundamento legal</h3>
+      <ul class="lista">
+        <li><b>Decreto N.º 44739-H</b> (08/11/2024): Reglamento de Comprobantes Electrónicos para Efectos Tributarios.</li>
+        <li><b>MH-DGT-RES-0027-2024</b> (19/11/2024): disposiciones técnicas — <b>estructura versión 4.4</b>.</li>
+        <li><b>MH-DGT-RES-0001-2025</b> (13/02/2025): modificación al Transitorio I.</li>
+      </ul>
+      <h3>Vigencia de la versión 4.4</h3>
+      <ul class="lista">
+        <li>Uso <b>voluntario</b>: desde el 1.º de abril de 2025 (convivencia de versiones 4.3 y 4.4).</li>
+        <li>Uso <b>obligatorio</b>: desde el <b>1.º de setiembre de 2025</b>.</li>
+      </ul>
+      <h3>Tipos de comprobantes electrónicos</h3>
+      <ul class="lista">
+        <li><b>Factura electrónica (FE)</b> — respalda ventas/servicios y genera el <b>IVA débito fiscal</b>.</li>
+        <li><b>Tiquete electrónico (TE)</b> — ventas a consumidor final.</li>
+        <li><b>Factura electrónica de compra</b> — adquisiciones a no obligados a facturar.</li>
+        <li><b>Factura electrónica de exportación.</b></li>
+        <li><b>Nota de crédito y nota de débito electrónicas</b> — ajustan comprobantes ya emitidos.</li>
+        <li><b>Recibo electrónico de pago (REP)</b> — <span class="badge">Nuevo en 4.4</span> respalda el cobro de ventas a crédito.</li>
+      </ul>
+      <p class="nota">Relación contable: cada <b>factura emitida</b> sustenta el ingreso y su IVA débito; cada <b>comprobante recibido</b> (compras/gastos) sustenta el IVA crédito. La diferencia es el IVA por pagar de la declaración mensual.</p>
+      <h3>Plataforma TRIBU-CR y nueva codificación de formularios</h3>
+      <p>Desde 2025, las declaraciones se presentan en la plataforma <b>TRIBU-CR</b> (sustituye a ATV) y los formularios se recodificaron con <b>siglas por impuesto</b>. Equivalencias usadas en esta herramienta:</p>
+      <ul class="lista">
+        <li><b>IVA-01</b> · formulario n.º 150 — Impuesto al Valor Agregado (mensual). Antes <b>D-104</b>.</li>
+        <li><b>ISU01</b> · formulario n.º 101 — Impuesto sobre las Utilidades, persona física (anual).</li>
+        <li><b>ISU02</b> · formulario n.º 102 — Impuesto sobre las Utilidades, persona jurídica (anual). Antes <b>D-101</b>.</li>
+      </ul>
+      <p class="nota">Fundamento: MH-DGT-RES-0033-2025 (formularios y medio de presentación del IVA en TRIBU-CR) y la guía «Nueva codificación de declaraciones en TRIBU-CR» de la Dirección General de Tributación.</p>
+      <h3>Presentación y pago (MH-DGT-RES-0033-2025)</h3>
+      <ul class="lista">
+        <li><b>Plataforma única:</b> TRIBU-CR es el único medio de recepción; una presentación por otro medio se tiene por no presentada.</li>
+        <li><b>Plazo del IVA:</b> declaración y pago dentro de los <b>primeros 15 días naturales del mes siguiente</b> al período (art. 28 de la Ley del IVA).</li>
+        <li><b>Medios de pago:</b> (a) servicios de <b>interconexión bancaria</b>; (b) <b>débito en tiempo real</b> (cuentas IBAN) — obligatorio para Grandes Contribuyentes Nacionales; (c) cualquier otro medio autorizado.</li>
+        <li><b>Mora:</b> el pago fuera de plazo genera intereses conforme al art. 57 del CNPT.</li>
+        <li><b>Vigencia:</b> rige a partir del <b>6 de octubre de 2025</b>; deroga la DGT-R-36-2019 (que creó el D-104) y la DGT-R-20-2020.</li>
+      </ul>
+      <h3>Impuesto sobre las Utilidades (ISU01/ISU02 — antes D-101): presentación y pago</h3>
+      <ul class="lista">
+        <li><b>Período fiscal:</b> coincide con el año natural (1.º de enero al 31 de diciembre), salvo períodos especiales autorizados.</li>
+        <li><b>Plazo de presentación y pago:</b> dentro de los <b>dos meses y quince días naturales siguientes al cierre</b> del período fiscal (art. 20 de la Ley del Impuesto sobre la Renta, Ley 7092); para el período que cierra el 31 de diciembre, vence el <b>15 de marzo</b> del año siguiente.</li>
+        <li><b>Pagos parciales:</b> deben efectuarse <b>tres pagos parciales</b> a cuenta del impuesto (art. 22 de la Ley 7092), en los últimos días de los meses sexto, noveno y duodécimo del período; se calculan sobre el impuesto de períodos anteriores y se acreditan en la liquidación anual (casilla «Pagos parciales»).</li>
+        <li><b>Plataforma y medios de pago:</b> los mismos de TRIBU-CR indicados para el IVA.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>A. Declaración del IVA — IVA-01 · formulario 150 (TRIBU-CR, antes D-104)</h3>
+    <p class="ayuda">IVA por pagar = IVA débito fiscal (ventas/ingresos) − IVA crédito fiscal (compras/gastos). Período mensual. Presentación por <b>TRIBU-CR</b> (MH-DGT-RES-0033-2025). Las ventas gravadas al 13 % y el IVA débito/crédito se toman de los asientos; complete las demás afectaciones si corresponden.</p>
+    <div class="acc">
+      <button class="acc-head" onclick="toggleAcc(this)"><span>✎ Otras afectaciones del IVA (opcional)</span><span class="chev">▼</span></button>
+      <div class="acc-body">
+        <div class="grid3">
+          <div><label>Ventas exentas con derecho a crédito (base ₡)</label><input class="f num" type="number" id="f_ivaExCD" onchange="setF('ivaExCD',this.value)"></div>
+          <div><label>Ventas exentas sin derecho a crédito (base ₡)</label><input class="f num" type="number" id="f_ivaExSD" onchange="setF('ivaExSD',this.value)"></div>
+          <div><label>Ventas no sujetas (base ₡)</label><input class="f num" type="number" id="f_ivaNoSuj" onchange="setF('ivaNoSuj',this.value)"></div>
+          <div><label>Débito fiscal por otras tarifas 1/2/4 % (₡)</label><input class="f num" type="number" id="f_ivaDebOtras" onchange="setF('ivaDebOtras',this.value)"></div>
+          <div><label>Otro crédito fiscal del período (₡)</label><input class="f num" type="number" id="f_ivaCreOtros" onchange="setF('ivaCreOtros',this.value)"></div>
+          <div><label>Saldo a favor del período anterior (₡)</label><input class="f num" type="number" id="f_ivaSaldoAnt" onchange="setF('ivaSaldoAnt',this.value)"></div>
+          <div><label>Retenciones y percepciones del IVA (₡)</label><input class="f num" type="number" id="f_ivaRetPerc" onchange="setF('ivaRetPerc',this.value)"></div>
+        </div>
+      </div>
+    </div>
+    <div id="declIVA"></div>
+    <button class="btn-ej" style="margin-top:10px" onclick="genAsientoIVA()">➕ Generar asiento de liquidación de IVA</button>
+    <p class="nota" id="ivaLiqInfo"></p>
+  </div>
+
+  <div class="card">
+    <h3>B. Declaración del Impuesto sobre las Utilidades — ISU (TRIBU-CR, antes D-101)</h3>
+    <p class="ayuda">Determinación de la renta neta imponible y del impuesto según la tarifa aplicable (Ley 7092), período fiscal 2026. En TRIBU-CR: <b>ISU01</b> (formulario 101) persona física · <b>ISU02</b> (formulario 102) persona jurídica.</p>
+    <label>Tipo de contribuyente</label>
+    <select class="f" id="d101Tipo" style="max-width:520px" onchange="renderDeclaraciones()">
+      <option value="pj_tramos">Persona jurídica — renta bruta ≤ ₡119.174.000 (tramos 5/10/15/20%)</option>
+      <option value="pj_general">Persona jurídica — renta bruta &gt; ₡119.174.000 (30%)</option>
+      <option value="pf_lucrativa">Persona física con actividad lucrativa (tramos)</option>
+    </select>
+    <div class="acc" style="margin-top:10px">
+      <button class="acc-head" onclick="toggleAcc(this)"><span>✎ Otras afectaciones de la renta (opcional)</span><span class="chev">▼</span></button>
+      <div class="acc-body">
+        <div class="grid3">
+          <div><label>Otros ingresos gravables (₡)</label><input class="f num" type="number" id="f_rOtrosIng" onchange="setF('rOtrosIng',this.value)"></div>
+          <div><label>Ingresos exentos o no gravables (₡)</label><input class="f num" type="number" id="f_rNoGrav" onchange="setF('rNoGrav',this.value)"></div>
+          <div><label>Gastos financieros deducibles (₡)</label><input class="f num" type="number" id="f_rGastosFin" onchange="setF('rGastosFin',this.value)"></div>
+          <div><label>Gastos no deducibles (se suman) (₡)</label><input class="f num" type="number" id="f_rNoDeduc" onchange="setF('rNoDeduc',this.value)"></div>
+          <div><label>Pagos parciales del impuesto (₡)</label><input class="f num" type="number" id="f_rPagosParc" onchange="setF('rPagosParc',this.value)"></div>
+          <div><label>Retenciones en la fuente (₡)</label><input class="f num" type="number" id="f_rReten" onchange="setF('rReten',this.value)"></div>
+          <div><label>Otros créditos del impuesto (₡)</label><input class="f num" type="number" id="f_rOtrosCred" onchange="setF('rOtrosCred',this.value)"></div>
+        </div>
+      </div>
+    </div>
+    <div id="declRenta" style="margin-top:12px"></div>
+    <button class="btn-ej" style="margin-top:10px" onclick="genAsientoRenta()">➕ Generar asiento de provisión de renta</button>
+    <p class="nota" id="irProvInfo"></p>
+  </div>
+  <p class="nota">Estas declaraciones son una representación didáctica con fines de enseñanza; los montos se calculan automáticamente con los asientos registrados (operativos + ajustes).</p>
+</section>
+
+<!-- 10. BIBLIOGRAFIA -->
+<section id="biblio">
+  <h2>10. Referencias bibliográficas (formato APA, 7.ª ed.)</h2>
+  <div class="card">
+    <p class="ayuda">Referencias en formato <b>APA 7.ª edición</b>, correspondientes a la bibliografía y normativa vigente de <b>Costa Rica</b> contenida en la carpeta del curso.</p>
+    <div id="biblioLista"></div>
+    <h3>Secciones de la NIIF para las PYMES aplicadas en esta herramienta</h3>
+    <ul class="lista">
+      <li><b>Sección 2:</b> Conceptos y principios generales (base de acumulación o devengo).</li>
+      <li><b>Sección 3:</b> Presentación de estados financieros.</li>
+      <li><b>Sección 4:</b> Estado de situación financiera.</li>
+      <li><b>Sección 5:</b> Estado del resultado integral y estado de resultados.</li>
+      <li><b>Sección 17:</b> Propiedades, planta y equipo (depreciación).</li>
+      <li><b>Sección 23:</b> Ingresos de actividades ordinarias (prestación de servicios).</li>
+    </ul>
+    <p class="nota">Ejemplos de cita en el texto (APA 7.ª): (Consejo de Normas Internacionales de Contabilidad [IASB], 2025, Sección 23); (Asamblea Legislativa de la República de Costa Rica, 2018, Ley N.º 9635). <b>Nota:</b> verifique y complete los datos editoriales (año exacto de edición y autores específicos) de los textos contables según los ejemplares de su carpeta.</p>
+  </div>
+</section>
+
+<div id="refApartado" class="card" style="max-width:1180px;margin:0 auto 24px;border-top:4px solid var(--acento)">
+  <h2 style="margin-top:0">📚 Referencias utilizadas (APA, 7.ª edición)</h2>
+  <p class="ayuda">Fuentes y normativa empleadas para elaborar esta herramienta. También disponibles, ampliadas, en la pestaña <b>8 · Bibliografía</b>.</p>
+  <div id="refLista"></div>
+</div>
+
+<p class="footer-note">Herramienta didáctica de Contabilidad bajo NIIF para las PYMES (Costa Rica) · Los datos se guardan localmente en su navegador. · Comparta este archivo .html o súbalo a un servicio web para trabajar en línea.</p>
+</main>
+
+<script>
+/* ============ ESTADO Y PERSISTENCIA ============ */
+const LS="herr_servicios_niif_pymes_v1";
+let state={empresa:"",periodo:"",cuentas:[],asientos:[],fiscal:{}};
+
+const PLAN_BASE=[
+ {cod:"1101",nom:"Efectivo y equivalentes al efectivo",tipo:"activo",grupo:"corriente",contra:false},
+ {cod:"1102",nom:"Cuentas por cobrar comerciales",tipo:"activo",grupo:"corriente",contra:false},
+ {cod:"1103",nom:"Suministros (materiales)",tipo:"activo",grupo:"corriente",contra:false},
+ {cod:"1104",nom:"Arriendos pagados por anticipado",tipo:"activo",grupo:"corriente",contra:false},
+ {cod:"1105",nom:"IVA acreditable (crédito fiscal)",tipo:"activo",grupo:"corriente",contra:false},
+ {cod:"1201",nom:"Equipo de cómputo",tipo:"activo",grupo:"no_corriente",contra:false},
+ {cod:"1202",nom:"Depreciación acumulada - equipo de cómputo",tipo:"activo",grupo:"no_corriente",contra:true},
+ {cod:"2101",nom:"Cuentas por pagar comerciales",tipo:"pasivo",grupo:"corriente",contra:false},
+ {cod:"2102",nom:"IVA por pagar (débito fiscal)",tipo:"pasivo",grupo:"corriente",contra:false},
+ {cod:"2103",nom:"Sueldos por pagar",tipo:"pasivo",grupo:"corriente",contra:false},
+ {cod:"2104",nom:"Impuesto sobre la renta por pagar",tipo:"pasivo",grupo:"corriente",contra:false},
+ {cod:"3101",nom:"Capital social",tipo:"patrimonio",grupo:"na",contra:false},
+ {cod:"3201",nom:"Resultado del ejercicio",tipo:"patrimonio",grupo:"na",contra:false},
+ {cod:"3202",nom:"Resumen de resultados (Pérdidas y ganancias)",tipo:"patrimonio",grupo:"na",contra:false},
+ {cod:"4101",nom:"Ingresos por servicios profesionales",tipo:"ingreso",grupo:"na",contra:false},
+ {cod:"5101",nom:"Costo de servicios - mano de obra directa",tipo:"costo",grupo:"na",contra:false},
+ {cod:"5102",nom:"Costo de servicios - suministros consumidos",tipo:"costo",grupo:"na",contra:false},
+ {cod:"6101",nom:"Gasto de sueldos administrativos",tipo:"gasto",grupo:"na",contra:false},
+ {cod:"6102",nom:"Gasto de arriendo",tipo:"gasto",grupo:"na",contra:false},
+ {cod:"6103",nom:"Gasto de depreciación",tipo:"gasto",grupo:"na",contra:false},
+ {cod:"6104",nom:"Gasto de servicios básicos",tipo:"gasto",grupo:"na",contra:false},
+ {cod:"6105",nom:"Gasto de impuesto sobre la renta",tipo:"gasto",grupo:"na",contra:false}
+];
+
+/* ============ REFERENCIAS (FUENTE ÚNICA, APA 7.ª) ============ */
+const REFERENCIAS=[
+ {grupo:"Marco contable (NIIF para las PYMES)",items:[
+  "Consejo de Normas Internacionales de Contabilidad. (2025). <i>Norma Internacional de Información Financiera para las Pequeñas y Medianas Entidades (NIIF para las PYMES)</i> (3.ª ed.). Fundación IFRS.",
+  "Consejo de Normas Internacionales de Contabilidad. (2024). <i>NIIF 18: Presentación e información a revelar en los estados financieros</i>. Fundación IFRS."
+ ]},
+ {grupo:"Normativa legal y tributaria vigente en Costa Rica",items:[
+  "Asamblea Legislativa de la República de Costa Rica. (1964). <i>Código de Comercio</i> [Ley N.º 3284]. Diario Oficial La Gaceta.",
+  "Asamblea Legislativa de la República de Costa Rica. (1971). <i>Código de Normas y Procedimientos Tributarios</i> [Ley N.º 4755]. Diario Oficial La Gaceta.",
+  "Asamblea Legislativa de la República de Costa Rica. (1988). <i>Ley del Impuesto sobre la Renta</i> [Ley N.º 7092]. Diario Oficial La Gaceta.",
+  "Asamblea Legislativa de la República de Costa Rica. (2018). <i>Ley de Fortalecimiento de las Finanzas Públicas</i> [Ley N.º 9635]. Diario Oficial La Gaceta.",
+  "Poder Ejecutivo de la República de Costa Rica. (s. f.). <i>Reglamento a la Ley del Impuesto sobre la Renta</i> [Reglamento a la Ley N.º 7092]. Diario Oficial La Gaceta.",
+  "Poder Ejecutivo de la República de Costa Rica. (2019). <i>Reglamento de la Ley de Fortalecimiento de las Finanzas Públicas</i> [Reglamento a la Ley N.º 9635]. Diario Oficial La Gaceta.",
+  "Poder Ejecutivo de la República de Costa Rica. (s. f.). <i>Reglamento de Procedimiento Tributario</i>. Diario Oficial La Gaceta.",
+  "Ministerio de Hacienda de Costa Rica. (2025). <i>Tramos del impuesto sobre la renta para el periodo fiscal 2026</i>. Gobierno de Costa Rica.",
+  "Ministerio de Hacienda de Costa Rica. (s. f.). <i>Infracciones y sanciones administrativas más relevantes</i>. Gobierno de Costa Rica.",
+  "Poder Ejecutivo de la República de Costa Rica. (2024). <i>Reglamento de Comprobantes Electrónicos para Efectos Tributarios</i> [Decreto N.º 44739-H]. Diario Oficial La Gaceta.",
+  "Dirección General de Tributación. (2024). <i>Resolución general sobre las disposiciones técnicas de los comprobantes electrónicos para efectos tributarios. Estructura versión 4.4</i> [MH-DGT-RES-0027-2024]. Ministerio de Hacienda de Costa Rica.",
+  "Dirección General de Tributación. (2025). <i>Modificación al Transitorio I de la resolución MH-DGT-RES-0027-2024</i> [MH-DGT-RES-0001-2025]. Ministerio de Hacienda de Costa Rica.",
+  "Dirección General de Tributación. (2025). <i>Formularios y medio para la presentación de declaraciones del impuesto al valor agregado</i> [MH-DGT-RES-0033-2025]. Ministerio de Hacienda de Costa Rica. https://pgrweb.go.cr/scij/Busqueda/Normativa/Normas/nrm_texto_completo.aspx?nValor1=1&amp;nValor2=105194",
+  "Dirección General de Tributación. (2025). <i>Nueva codificación de declaraciones en TRIBU-CR: consolidado de declaraciones (personas físicas, jurídicas y públicas)</i>. Ministerio de Hacienda de Costa Rica."
+ ]},
+ {grupo:"Bibliografía contable complementaria",items:[
+  "Arredondo González, M. M. (s. f.). <i>Contabilidad y análisis de costos</i>. Grupo Editorial Patria.",
+  "Universidad Estatal a Distancia. (s. f.). <i>Contabilidad 1</i> (2.ª ed.). EUNED."
+ ]}
+];
+function renderReferencias(){
+ let h='';
+ REFERENCIAS.forEach(g=>{h+=`<h3>${g.grupo}</h3>`;g.items.forEach(r=>h+=`<p class="ref">${r}</p>`);});
+ const a=document.getElementById('biblioLista');if(a)a.innerHTML=h;
+ const b=document.getElementById('refLista');if(b)b.innerHTML=h;
+}
+
+function guardar(){state.empresa=document.getElementById('nomEmpresa').value;state.periodo=document.getElementById('periodo').value;localStorage.setItem(LS,JSON.stringify(state));}
+function cargar(){const d=localStorage.getItem(LS);if(d){try{state=JSON.parse(d);}catch(e){}}if(!state.cuentas||!state.cuentas.length)state.cuentas=JSON.parse(JSON.stringify(PLAN_BASE));if(!state.fiscal)state.fiscal={};document.getElementById('nomEmpresa').value=state.empresa||"";document.getElementById('periodo').value=state.periodo||"";}
+
+/* ============ UTILIDADES ============ */
+const fmt=n=>(n||0).toLocaleString('es-CR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cuentaPorCod=c=>state.cuentas.find(x=>x.cod===c);
+function nat(t){return (t==='activo'||t==='costo'||t==='gasto')?'deudora':'acreedora';}
+
+/* ============ ACORDEONES (CONCEPTOS) ============ */
+function toggleAcc(btn){btn.parentElement.classList.toggle('abierto');}
+
+/* ============ NAVEGACION ============ */
+const tabs=[["conceptos","1 · Conceptos"],["plan","2 · Plan de cuentas"],["diario","3 · Libro Diario"],["mayor","4 · Mayorización"],["balance","5 · Balance de comprobación"],["ajustes","6 · Ajustes y cierre"],["estados","7 · Estados financieros"],["kpi","8 · Indicadores (KPI)"],["comprob","9 · Comprobantes y Declaraciones"],["biblio","10 · Bibliografía"]];
+function initNav(){const n=document.getElementById('nav');tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[1];b.onclick=()=>show(t[0],b);if(i===0)b.classList.add('activo');n.appendChild(b);});}
+function show(id,btn){document.querySelectorAll('section').forEach(s=>s.classList.remove('activo'));document.getElementById(id).classList.add('activo');document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('activo'));if(btn)btn.classList.add('activo');renderAll();window.scrollTo(0,0);}
+
+/* ============ PLAN DE CUENTAS ============ */
+function agregarCuenta(){
+ const cod=document.getElementById('ncCod').value.trim();const nom=document.getElementById('ncNom').value.trim();
+ const m=document.getElementById('ncMsg');
+ if(!cod||!nom){m.innerHTML=' <span class="err-msg">Código y nombre obligatorios.</span>';return;}
+ if(cuentaPorCod(cod)){m.innerHTML=' <span class="err-msg">Ese código ya existe.</span>';return;}
+ state.cuentas.push({cod,nom,tipo:document.getElementById('ncTipo').value,grupo:document.getElementById('ncGrupo').value,contra:document.getElementById('ncContra').value==='si'});
+ state.cuentas.sort((a,b)=>a.cod.localeCompare(b.cod));
+ document.getElementById('ncCod').value='';document.getElementById('ncNom').value='';
+ m.innerHTML=' <span class="ok-msg">Cuenta agregada.</span>';guardar();renderPlan();renderLineasSelects();
+}
+function eliminarCuenta(cod){
+ const usada=state.asientos.some(a=>a.lineas.some(l=>l.cuenta===cod));
+ if(usada){alert('No se puede eliminar: la cuenta tiene movimientos registrados.');return;}
+ state.cuentas=state.cuentas.filter(c=>c.cod!==cod);guardar();renderPlan();renderLineasSelects();
+}
+const tipoLabel={activo:"Activo",pasivo:"Pasivo",patrimonio:"Patrimonio",ingreso:"Ingreso",costo:"Costo",gasto:"Gasto"};
+function renderPlan(){
+ let h='<table><tr><th>Código</th><th>Cuenta</th><th>Elemento</th><th>Naturaleza</th><th>Grupo</th><th class="no-print"></th></tr>';
+ state.cuentas.forEach(c=>{h+=`<tr><td>${c.cod}</td><td>${c.nom}${c.contra?' <span class="nota">(valuación)</span>':''}</td><td>${tipoLabel[c.tipo]}</td><td>${nat(c.tipo)}</td><td>${c.grupo==='na'?'—':(c.grupo==='corriente'?'Corriente':'No corriente')}</td><td class="no-print"><button class="mini del" onclick="eliminarCuenta('${c.cod}')">✕</button></td></tr>`;});
+ h+='</table>';document.getElementById('tablaPlan').innerHTML=h;
+}
+
+/* ============ LIBRO DIARIO ============ */
+let lineasTmp=[];
+function addLinea(){lineasTmp.push({cuenta:"",debe:"",haber:""});renderLineas();}
+function renderLineas(){
+ const cont=document.getElementById('lineas');cont.innerHTML='';
+ if(!lineasTmp.length){lineasTmp=[{cuenta:"",debe:"",haber:""},{cuenta:"",debe:"",haber:""}];}
+ lineasTmp.forEach((l,i)=>{
+   const div=document.createElement('div');div.className='linea-asiento';
+   let opt='<option value="">— cuenta —</option>';
+   state.cuentas.forEach(c=>opt+=`<option value="${c.cod}" ${l.cuenta===c.cod?'selected':''}>${c.cod} · ${c.nom}</option>`);
+   div.innerHTML=`<select class="f" onchange="lineasTmp[${i}].cuenta=this.value">${opt}</select>
+     <input class="f num" type="number" step="0.01" placeholder="Debe" value="${l.debe}" oninput="lineasTmp[${i}].debe=this.value;sumar()">
+     <input class="f num" type="number" step="0.01" placeholder="Haber" value="${l.haber}" oninput="lineasTmp[${i}].haber=this.value;sumar()">
+     <button class="mini del" onclick="lineasTmp.splice(${i},1);renderLineas();sumar()">✕</button>`;
+   cont.appendChild(div);
+ });
+ sumar();
+}
+function renderLineasSelects(){renderLineas();}
+function sumar(){
+ let d=0,h=0;lineasTmp.forEach(l=>{d+=parseFloat(l.debe)||0;h+=parseFloat(l.haber)||0;});
+ document.getElementById('sumDebe').textContent=fmt(d);document.getElementById('sumHaber').textContent=fmt(h);
+ const c=document.getElementById('cuadre');
+ if(d===0&&h===0){c.innerHTML='';}
+ else if(Math.abs(d-h)<0.005){c.innerHTML=' &nbsp;<span class="ok-msg">✔ Cuadrado</span>';}
+ else{c.innerHTML=` &nbsp;<span class="err-msg">✗ Descuadre: ${fmt(Math.abs(d-h))}</span>`;}
+}
+function guardarAsiento(){
+ const m=document.getElementById('asMsg');
+ const fecha=document.getElementById('asFecha').value;const glosa=document.getElementById('asGlosa').value.trim();const tipo=document.getElementById('asTipo').value;
+ const lin=lineasTmp.filter(l=>l.cuenta&&((parseFloat(l.debe)||0)>0||(parseFloat(l.haber)||0)>0))
+   .map(l=>({cuenta:l.cuenta,debe:parseFloat(l.debe)||0,haber:parseFloat(l.haber)||0}));
+ let d=0,h=0;lin.forEach(l=>{d+=l.debe;h+=l.haber;});
+ if(!fecha){m.innerHTML=' <span class="err-msg">Ingrese la fecha.</span>';return;}
+ if(lin.length<2){m.innerHTML=' <span class="err-msg">Un asiento requiere al menos 2 líneas con cuenta y valor.</span>';return;}
+ if(Math.abs(d-h)>=0.005){m.innerHTML=' <span class="err-msg">El asiento no cuadra (Debe ≠ Haber).</span>';return;}
+ state.asientos.push({id:Date.now()+Math.floor(Math.random()*1000),fecha,glosa,tipo,lineas:lin});
+ state.asientos.sort((a,b)=>a.fecha.localeCompare(b.fecha)|| (a.id-b.id));
+ lineasTmp=[];document.getElementById('asGlosa').value='';
+ m.innerHTML=' <span class="ok-msg">✔ Asiento guardado.</span>';guardar();renderAll();renderLineas();
+}
+function eliminarAsiento(id){if(!confirm('¿Eliminar este asiento?'))return;state.asientos=state.asientos.filter(a=>a.id!==id);guardar();renderAll();}
+const tipoPill={operativo:'<span class="pill op">Operativo</span>',ajuste:'<span class="pill aj">Ajuste</span>',cierre:'<span class="pill ci">Cierre</span>'};
+function tablaAsientos(filtro){
+ const list=state.asientos.filter(a=>filtro?filtro.includes(a.tipo):true);
+ if(!list.length)return '<p class="nota">No hay asientos registrados.</p>';
+ let h='';let n=0;
+ list.forEach(a=>{n++;
+   h+=`<table style="margin-bottom:14px"><tr><th colspan="2">N.° ${n} · ${a.fecha} · ${a.glosa||''} ${tipoPill[a.tipo]}</th><th class="num">Debe</th><th class="num">Haber</th><th class="no-print"></th></tr>`;
+   a.lineas.forEach((l,idx)=>{const c=cuentaPorCod(l.cuenta);const nm=c?c.cod+' · '+c.nom:l.cuenta;
+     h+=`<tr><td style="width:30px">${l.debe>0?'':'&nbsp;&nbsp;&nbsp;&nbsp;a)'}</td><td>${l.debe>0?nm:'&nbsp;&nbsp;&nbsp;&nbsp;'+nm}</td><td class="num debe">${l.debe>0?fmt(l.debe):''}</td><td class="num haber">${l.haber>0?fmt(l.haber):''}</td>${idx===0?`<td class="no-print" rowspan="${a.lineas.length}"><button class="mini del" onclick="eliminarAsiento(${a.id})">✕</button></td>`:''}</tr>`;});
+   let d=0,hh=0;a.lineas.forEach(l=>{d+=l.debe;hh+=l.haber;});
+   h+=`<tr class="total"><td></td><td>Sumas iguales</td><td class="num">${fmt(d)}</td><td class="num">${fmt(hh)}</td></tr></table>`;
+ });
+ return h;
+}
+function renderDiario(){document.getElementById('listaAsientos').innerHTML=tablaAsientos(null);}
+
+/* ============ MAYOR ============ */
+function saldosPorCuenta(tipos){
+ const map={};
+ state.asientos.filter(a=>tipos.includes(a.tipo)).forEach(a=>a.lineas.forEach(l=>{
+   if(!map[l.cuenta])map[l.cuenta]={debe:0,haber:0};
+   map[l.cuenta].debe+=l.debe;map[l.cuenta].haber+=l.haber;
+ }));
+ return map;
+}
+function renderMayor(){
+ const cont=document.getElementById('contMayor');
+ const movs=state.asientos.filter(a=>['operativo','ajuste'].includes(a.tipo));
+ const cods=[...new Set(movs.flatMap(a=>a.lineas.map(l=>l.cuenta)))].sort();
+ if(!cods.length){cont.innerHTML='<div class="card"><p class="nota">No hay movimientos.</p></div>';return;}
+ let h='<div class="card">';
+ cods.forEach(cod=>{
+   const c=cuentaPorCod(cod);let d=0,hh=0;let filas='';
+   movs.forEach(a=>a.lineas.filter(l=>l.cuenta===cod).forEach(l=>{d+=l.debe;hh+=l.haber;filas+=`<tr><td>${a.fecha}</td><td>${a.glosa||''} ${a.tipo==='ajuste'?'<span class="pill aj">Aj.</span>':''}</td><td class="num debe">${l.debe>0?fmt(l.debe):''}</td><td class="num haber">${l.haber>0?fmt(l.haber):''}</td></tr>`;}));
+   const saldo=d-hh;const sd=saldo>=0?saldo:0;const sh=saldo<0?-saldo:0;
+   h+=`<div class="mayor-cuenta"><div class="cab"><span>${c?c.cod+' · '+c.nom:cod}</span><span>Saldo: <b class="${saldo>=0?'debe':'haber'}">${fmt(Math.abs(saldo))} ${saldo>=0?'(Deudor)':'(Acreedor)'}</b></span></div>
+   <table><tr><th>Fecha</th><th>Detalle</th><th class="num">Debe</th><th class="num">Haber</th></tr>${filas}
+   <tr class="total"><td></td><td>Sumas</td><td class="num">${fmt(d)}</td><td class="num">${fmt(hh)}</td></tr>
+   <tr class="total"><td></td><td>Saldo</td><td class="num">${fmt(sd)}</td><td class="num">${fmt(sh)}</td></tr></table></div>`;
+ });
+ h+='</div>';cont.innerHTML=h;
+}
+
+/* ============ BALANCE DE COMPROBACION ============ */
+function renderBalance(){
+ const map=saldosPorCuenta(['operativo','ajuste']);
+ const cods=Object.keys(map).sort();
+ if(!cods.length){document.getElementById('tablaBalance').innerHTML='<p class="nota">No hay movimientos.</p>';return;}
+ let td=0,th=0,tsd=0,tsh=0;
+ let h='<table><tr><th>Código</th><th>Cuenta</th><th class="num">Sumas Debe</th><th class="num">Sumas Haber</th><th class="num">Saldo Deudor</th><th class="num">Saldo Acreedor</th></tr>';
+ cods.forEach(cod=>{const c=cuentaPorCod(cod);const m=map[cod];const s=m.debe-m.haber;const sd=s>=0?s:0;const sh=s<0?-s:0;
+   td+=m.debe;th+=m.haber;tsd+=sd;tsh+=sh;
+   h+=`<tr><td>${cod}</td><td>${c?c.nom:''}</td><td class="num">${fmt(m.debe)}</td><td class="num">${fmt(m.haber)}</td><td class="num">${sd?fmt(sd):''}</td><td class="num">${sh?fmt(sh):''}</td></tr>`;});
+ const eqS=Math.abs(td-th)<0.005, eqB=Math.abs(tsd-tsh)<0.005;
+ h+=`<tr class="total"><td></td><td>TOTALES</td><td class="num">${fmt(td)}</td><td class="num">${fmt(th)}</td><td class="num">${fmt(tsd)}</td><td class="num">${fmt(tsh)}</td></tr></table>`;
+ h+=`<p class="estado-equil" style="margin-top:10px">${eqS&&eqB?'<span class="ok-msg">✔ Partida doble verificada: las sumas y los saldos están equilibrados.</span>':'<span class="err-msg">✗ Descuadre detectado. Revise los asientos.</span>'}</p>`;
+ document.getElementById('tablaBalance').innerHTML=h;
+}
+
+/* ============ AJUSTES Y CIERRE ============ */
+function renderAjustesCierre(){
+ document.getElementById('listaAjustes').innerHTML=tablaAsientos(['ajuste']);
+ document.getElementById('listaCierre').innerHTML=tablaAsientos(['cierre']);
+}
+function sugerirCierre(){
+ const map=saldosPorCuenta(['operativo','ajuste']);
+ const msg=document.getElementById('cierreMsg');
+ const ing=[],cosgas=[];let totIng=0,totCG=0;
+ Object.keys(map).forEach(cod=>{const c=cuentaPorCod(cod);if(!c)return;const s=map[cod].debe-map[cod].haber;
+   if(c.tipo==='ingreso'){const saldo=-s;if(saldo>0){ing.push({cuenta:cod,debe:saldo,haber:0});totIng+=saldo;}}
+   if(c.tipo==='costo'||c.tipo==='gasto'){if(s>0){cosgas.push({cuenta:cod,debe:0,haber:s});totCG+=s;}}
+ });
+ if(!totIng&&!totCG){msg.innerHTML=' <span class="err-msg">No hay saldos de resultado para cerrar.</span>';return;}
+ if(state.asientos.some(a=>a.tipo==='cierre') && !confirm('Ya existen asientos de cierre registrados. Si continúa, se generarán nuevamente y quedarán duplicados. ¿Desea continuar?')){msg.innerHTML=' <span class="err-msg">Operación cancelada (ya hay asientos de cierre).</span>';return;}
+ const f=document.getElementById('asFecha').value||new Date().toISOString().slice(0,10);
+ const RESUMEN="3202", RESULT="3201";
+ let baseId=Date.now()+Math.floor(Math.random()*100000);
+ if(totIng){state.asientos.push({id:baseId++,fecha:f,glosa:"Cierre de cuentas de ingresos",tipo:"cierre",lineas:[...ing,{cuenta:RESUMEN,debe:0,haber:totIng}]});}
+ if(totCG){state.asientos.push({id:baseId++,fecha:f,glosa:"Cierre de costos y gastos",tipo:"cierre",lineas:[{cuenta:RESUMEN,debe:totCG,haber:0},...cosgas]});}
+ const util=totIng-totCG;
+ if(Math.abs(util)>0.005){
+   if(util>0)state.asientos.push({id:baseId++,fecha:f,glosa:"Traslado de la utilidad del ejercicio al patrimonio",tipo:"cierre",lineas:[{cuenta:RESUMEN,debe:util,haber:0},{cuenta:RESULT,debe:0,haber:util}]});
+   else state.asientos.push({id:baseId++,fecha:f,glosa:"Traslado de la pérdida del ejercicio al patrimonio",tipo:"cierre",lineas:[{cuenta:RESULT,debe:-util,haber:0},{cuenta:RESUMEN,debe:0,haber:-util}]});
+ }
+ state.asientos.sort((a,b)=>a.fecha.localeCompare(b.fecha)||(a.id-b.id));
+ msg.innerHTML=' <span class="ok-msg">✔ Asientos de cierre generados.</span>';guardar();renderAll();
+}
+
+/* ============ FISCAL COSTA RICA: tarifas y declaraciones ============ */
+function impuestoRentaPJtramos(rn){
+ // Tramos personas jurídicas (renta bruta ≤ ₡119.174.000), período fiscal 2026
+ const T=[[5621000,0.05],[8433000,0.10],[11243000,0.15],[Infinity,0.20]];
+ let imp=0,prev=0,det=[];
+ for(const [lim,tasa] of T){
+   if(rn>prev){const base=Math.min(rn,lim)-prev;imp+=base*tasa;det.push(`${(tasa*100)}% sobre ${fmt(base)} = ${fmt(base*tasa)}`);prev=lim;}else break;
+ }
+ return {imp,det};
+}
+function impuestoRentaPF(rn){
+ // Tramos personas físicas con actividad lucrativa, período fiscal 2026 (anual)
+ const T=[[6244000,0],[8329000,0.10],[10414000,0.15],[20872000,0.20],[Infinity,0.25]];
+ let imp=0,prev=0,det=[];
+ for(const [lim,tasa] of T){
+   if(rn>prev){const base=Math.min(rn,lim)-prev;imp+=base*tasa;if(tasa>0)det.push(`${(tasa*100)}% sobre ${fmt(base)} = ${fmt(base*tasa)}`);prev=lim;}else break;
+ }
+ return {imp,det};
+}
+function impuestoPorTipo(rn,tipo){
+ if(tipo==='pj_general')return {imp:rn*0.30,det:[`30 % sobre ₡${fmt(rn)} = ₡${fmt(rn*0.30)}`]};
+ if(tipo==='pf_lucrativa')return impuestoRentaPF(rn);
+ return impuestoRentaPJtramos(rn);
+}
+function declHeader(form,sub){
+ const emp=state.empresa||'(Contribuyente / empresa de servicios)';
+ const per=state.periodo||'(período fiscal)';
+ return `<div style="border:1px solid var(--linea);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#f6f9fb">
+  <div style="font-weight:700;color:var(--azul);font-size:12.5px">MINISTERIO DE HACIENDA · DIRECCIÓN GENERAL DE TRIBUTACIÓN</div>
+  <div style="font-weight:700;color:var(--azul2)">${form}</div>
+  <div class="nota" style="font-style:normal">Contribuyente: <b>${emp}</b> &nbsp;·&nbsp; Período: <b>${per}</b> &nbsp;·&nbsp; ${sub}</div>
+ </div>`;
+}
+function casilla(n,texto,valor,opts){
+ opts=opts||{};
+ const cls=opts.total?' class="total"':'';
+ const v=opts.neg?('('+fmt(valor)+')'):fmt(valor);
+ return `<tr${cls}><td style="width:42px;text-align:center;color:var(--suave)">${n||''}</td><td>${texto}</td><td class="num">${v}</td></tr>`;
+}
+function getF(k){const v=state.fiscal?state.fiscal[k]:0;return (typeof v==='number'&&!isNaN(v))?v:0;}
+function setF(k,val){if(!state.fiscal)state.fiscal={};state.fiscal[k]=parseFloat(val)||0;guardar();renderDeclaraciones();}
+const FISCAL_KEYS=['ivaExCD','ivaExSD','ivaNoSuj','ivaDebOtras','ivaCreOtros','ivaSaldoAnt','ivaRetPerc','rOtrosIng','rNoGrav','rGastosFin','rNoDeduc','rPagosParc','rReten','rOtrosCred'];
+function setFiscalInputs(){FISCAL_KEYS.forEach(k=>{const el=document.getElementById('f_'+k);if(el){const v=getF(k);el.value=v?v:'';}});}
+function secRow(t){return `<tr style="background:#eef2f5"><td></td><td><b>${t}</b></td><td></td></tr>`;}
+function computeD101(){
+ const r=calcResultados();
+ const ingresos=r.ingresos, otrosIng=getF('rOtrosIng'), noGrav=getF('rNoGrav');
+ const rentaBruta=ingresos+otrosIng-noGrav;
+ const cos=r.costos, gas=r.gastos, gastosFin=getF('rGastosFin');
+ const totalCG=cos+gas+gastosFin;
+ const noDeduc=getF('rNoDeduc');
+ const rentaNeta=rentaBruta-totalCG+noDeduc;
+ const tipo=(document.getElementById('d101Tipo')||{}).value||'pj_tramos';
+ const ir=rentaNeta>0?impuestoPorTipo(rentaNeta,tipo):{imp:0,det:[]};
+ const pagosParc=getF('rPagosParc'),reten=getF('rReten'),otrosCred=getF('rOtrosCred');
+ const aPagar=ir.imp-pagosParc-reten-otrosCred;
+ return {ingresos,otrosIng,noGrav,rentaBruta,cos,gas,gastosFin,totalCG,noDeduc,rentaNeta,tipo,ir,pagosParc,reten,otrosCred,aPagar};
+}
+function renderDeclaraciones(){
+ setFiscalInputs();
+ const map=saldosPorCuenta(['operativo','ajuste']);
+ const r=calcResultados();
+ // ================= D-104 IVA =================
+ const cI=document.getElementById('declIVA');
+ if(cI){
+   const ivaDeb13=map['2102']?map['2102'].haber:0;        // débito de ventas (asientos)
+   const ivaCreCont=map['1105']?map['1105'].debe:0;        // crédito de compras (asientos)
+   const exCD=getF('ivaExCD'),exSD=getF('ivaExSD'),noSuj=getF('ivaNoSuj');
+   const debOtras=getF('ivaDebOtras'),creOtros=getF('ivaCreOtros');
+   const saldoAnt=getF('ivaSaldoAnt'),retPerc=getF('ivaRetPerc');
+   const totalDeb=ivaDeb13+debOtras;
+   const totalCre=ivaCreCont+creOtros;
+   const impOper=totalDeb-totalCre;
+   const impFinal=impOper-saldoAnt-retPerc;
+   let h=declHeader('Formulario IVA-01 · TRIBU-CR n.º 150 (antes D-104) — Impuesto sobre el Valor Agregado','Liquidación mensual · Ley 9635 · MH-DGT-RES-0033-2025');
+   h+='<table><tr><th style="width:42px">Cas.</th><th>Concepto</th><th class="num">Importe ₡</th></tr>';
+   h+=secRow('A. Ventas y débito fiscal');
+   h+=casilla('1','Ventas de bienes y servicios gravados a la tarifa del 13 % (base)',r.ingresos);
+   h+=casilla('2','Ventas gravadas a otras tarifas 1 % / 2 % / 4 % (base)',0);
+   h+=casilla('3','Ventas exentas con derecho a crédito (base)',exCD);
+   h+=casilla('4','Ventas exentas sin derecho a crédito (base)',exSD);
+   h+=casilla('5','Ventas no sujetas (base)',noSuj);
+   h+=casilla('6','Débito fiscal a la tarifa del 13 %',ivaDeb13);
+   h+=casilla('7','Débito fiscal a otras tarifas',debOtras);
+   h+=casilla('8','TOTAL DÉBITO FISCAL DEL PERÍODO',totalDeb,{total:true});
+   h+=secRow('B. Compras y crédito fiscal');
+   h+=casilla('9','IVA soportado en compras y gastos con derecho a crédito',ivaCreCont,{neg:true});
+   h+=casilla('10','Otro crédito fiscal (importaciones, bienes de capital, etc.)',creOtros,{neg:true});
+   h+=casilla('11','TOTAL CRÉDITO FISCAL DEL PERÍODO',totalCre,{total:true,neg:true});
+   h+=secRow('C. Liquidación');
+   h+=casilla('12','Diferencia: débito fiscal − crédito fiscal',impOper,{total:true});
+   h+=casilla('13','(−) Saldo a favor del período anterior',saldoAnt,{neg:true});
+   h+=casilla('14','(−) Retenciones y percepciones del IVA',retPerc,{neg:true});
+   const etqIVA=impFinal>=0?'IMPUESTO A PAGAR':'SALDO A FAVOR DEL CONTRIBUYENTE (se arrastra)';
+   h+=`<tr class="total"><td style="text-align:center;color:var(--suave)">15</td><td>= ${etqIVA}</td><td class="num">${fmt(Math.abs(impFinal))}</td></tr>`;
+   h+='</table>';
+   if(exSD>0)h+='<p class="nota">Existen ventas exentas sin derecho a crédito: el crédito fiscal podría estar sujeto a <b>prorrata</b> (art. de la Ley 9635).</p>';
+   if(!totalDeb&&!totalCre)h+='<p class="nota">La declaración se completa automáticamente al registrar ventas y compras con IVA.</p>';
+   cI.innerHTML=h;
+ }
+ // ================= D-101 RENTA (UTILIDADES) =================
+ const cR=document.getElementById('declRenta');
+ if(cR){
+   const d=computeD101();
+   const codISU=d.tipo==='pf_lucrativa'?'ISU01 · TRIBU-CR n.º 101 (persona física)':'ISU02 · TRIBU-CR n.º 102 (persona jurídica)';
+   let h=declHeader('Formulario '+codISU+' (antes D-101) — Impuesto sobre las Utilidades','Período fiscal anual · Ley 7092');
+   h+='<table><tr><th style="width:42px">Cas.</th><th>Concepto</th><th class="num">Importe ₡</th></tr>';
+   h+=secRow('A. Ingresos');
+   h+=casilla('1','Ingresos por servicios (renta bruta de la actividad)',d.ingresos);
+   h+=casilla('2','Otros ingresos gravables',d.otrosIng);
+   h+=casilla('3','(−) Ingresos exentos o no gravables',d.noGrav,{neg:true});
+   h+=casilla('4','TOTAL RENTA BRUTA GRAVABLE',d.rentaBruta,{total:true});
+   h+=secRow('B. Costos y gastos');
+   h+=casilla('5','Costo de los servicios prestados',d.cos,{neg:true});
+   h+=casilla('6','Gastos de administración y ventas',d.gas,{neg:true});
+   h+=casilla('7','Gastos financieros deducibles',d.gastosFin,{neg:true});
+   h+=casilla('8','TOTAL COSTOS Y GASTOS DEDUCIBLES',d.totalCG,{total:true,neg:true});
+   h+=casilla('9','(+) Gastos no deducibles (se reintegran)',d.noDeduc);
+   h+=secRow('C. Renta neta e impuesto');
+   h+=casilla('10','RENTA NETA IMPONIBLE',Math.max(0,d.rentaNeta),{total:true});
+   h+=casilla('11','Impuesto sobre la renta determinado (según tarifa)',d.ir.imp,{total:true});
+   const efec=d.rentaNeta>0?d.ir.imp/d.rentaNeta*100:0;
+   h+=`<tr><td style="text-align:center;color:var(--suave)">12</td><td>Tasa efectiva aplicada</td><td class="num">${efec.toLocaleString('es-CR',{minimumFractionDigits:2,maximumFractionDigits:2})} %</td></tr>`;
+   h+=casilla('13','(−) Pagos parciales del impuesto',d.pagosParc,{neg:true});
+   h+=casilla('14','(−) Retenciones en la fuente',d.reten,{neg:true});
+   h+=casilla('15','(−) Otros créditos del impuesto',d.otrosCred,{neg:true});
+   const etqR=d.aPagar>=0?'IMPUESTO A PAGAR':'SALDO A FAVOR DEL CONTRIBUYENTE';
+   h+=`<tr class="total"><td style="text-align:center;color:var(--suave)">16</td><td>= ${etqR}</td><td class="num">${fmt(Math.abs(d.aPagar))}</td></tr>`;
+   h+='</table>';
+   if(d.rentaNeta>0 && d.ir.det.length)h+=`<p class="nota"><b>Determinación del impuesto:</b> ${d.ir.det.join(' · ')}.</p>`;
+   else if(d.rentaNeta<=0)h+='<p class="nota">La renta neta no es positiva: no se determina impuesto sobre las utilidades del período.</p>';
+   cR.innerHTML=h;
+ }
+}
+
+/* ----- Generación automática de asientos de ajuste fiscales ----- */
+function pushAjuste(glosa,lineas){
+ const f=(document.getElementById('asFecha').value)||"2026-12-31";
+ state.asientos.push({id:Date.now()+Math.floor(Math.random()*1000),fecha:f,glosa,tipo:"ajuste",lineas});
+ state.asientos.sort((a,b)=>a.fecha.localeCompare(b.fecha)||(a.id-b.id));
+ guardar();renderAll();
+}
+function genAsientoIVA(){
+ const map=saldosPorCuenta(['operativo','ajuste']);
+ const creditoIVA=map['1105']?(map['1105'].debe-map['1105'].haber):0; // IVA de compras/gastos (saldo deudor)
+ const debitoIVA=map['2102']?(map['2102'].haber-map['2102'].debe):0;  // IVA de ventas/ingresos (saldo acreedor)
+ const info=document.getElementById('ivaLiqInfo');
+ if(creditoIVA<=0 && debitoIVA<=0){info.innerHTML='<span class="err-msg">No hay IVA registrado en el período.</span>';return;}
+ if(creditoIVA<=0){info.innerHTML='<span class="err-msg">No hay IVA crédito fiscal (compras/gastos) pendiente de aplicar. El IVA débito de las ventas (₡'+fmt(debitoIVA)+') ya es el IVA por pagar.</span>';return;}
+ if(!confirm('Se generará el asiento de liquidación del IVA del período:\n\nIVA débito fiscal (ventas/ingresos): ₡'+fmt(debitoIVA)+'\nIVA crédito fiscal (compras/gastos): ₡'+fmt(creditoIVA)+'\n\nSe aplicará el crédito contra el débito. ¿Continuar?'))return;
+ pushAjuste("Liquidación del IVA: aplicación del crédito fiscal (compras/gastos) contra el débito fiscal (ventas/ingresos)",
+   [{cuenta:"2102",debe:creditoIVA,haber:0},{cuenta:"1105",debe:0,haber:creditoIVA}]);
+ const neto=debitoIVA-creditoIVA;
+ info.innerHTML='<span class="ok-msg">✔ Asiento generado.</span> IVA por pagar resultante: <b>₡'+fmt(Math.abs(neto))+'</b> '+(neto>=0?'(saldo a pagar al fisco).':'(crédito fiscal a favor, se arrastra al período siguiente).');
+}
+function genAsientoRenta(){
+ const info=document.getElementById('irProvInfo');
+ const d=computeD101();
+ const rn=d.rentaNeta;
+ if(!rn||rn<=0){info.innerHTML='<span class="err-msg">No hay renta neta positiva: no corresponde impuesto.</span>';return;}
+ const imp=Math.round(d.ir.imp*100)/100;
+ if(imp<=0){info.innerHTML='<span class="err-msg">El impuesto calculado es cero.</span>';return;}
+ if(!confirm('Se generará el asiento de provisión del impuesto sobre la renta:\n\nRenta neta imponible: ₡'+fmt(rn)+'\nImpuesto determinado: ₡'+fmt(imp)+'\n\n¿Continuar?'))return;
+ pushAjuste("Provisión del impuesto sobre la renta del período (Ley 7092)",
+   [{cuenta:"6105",debe:imp,haber:0},{cuenta:"2104",debe:0,haber:imp}]);
+ info.innerHTML='<span class="ok-msg">✔ Asiento de provisión generado por ₡'+fmt(imp)+'.</span>';
+}
+
+/* ============ ESTADOS FINANCIEROS ============ */
+function esImpuestoRenta(c){return c.cod==='6105'||/impuesto sobre la renta/i.test(c.nom);}
+function calcResultados(){
+ const map=saldosPorCuenta(['operativo','ajuste']);
+ let ingresos=0,costos=0,gastos=0,impuesto=0;const detI=[],detC=[],detG=[];
+ Object.keys(map).forEach(cod=>{const c=cuentaPorCod(cod);if(!c)return;const s=map[cod].debe-map[cod].haber;
+   if(c.tipo==='ingreso'){const v=-s;if(v!==0){ingresos+=v;detI.push([c.nom,v]);}}
+   if(c.tipo==='costo'){if(s!==0){costos+=s;detC.push([c.nom,s]);}}
+   if(c.tipo==='gasto'){if(s!==0){if(esImpuestoRenta(c)){impuesto+=s;}else{gastos+=s;detG.push([c.nom,s]);}}}
+ });
+ const utilBruta=ingresos-costos;const utilAntesImp=utilBruta-gastos;
+ return {ingresos,costos,gastos,impuesto,detI,detC,detG,utilBruta,utilAntesImp,utilNeta:utilAntesImp-impuesto};
+}
+function renderEstadoResultados(){
+ const r=calcResultados();const nom=state.empresa||'(Empresa de servicios)';const per=state.periodo||'(período)';
+ if(!r.ingresos&&!r.costos&&!r.gastos){document.getElementById('estResultados').innerHTML='<p class="nota">Sin datos para el Estado de Resultados.</p>';return;}
+ let h=`<h3 style="text-align:center;margin-top:0">${nom}</h3><p style="text-align:center;margin:0 0 10px"><b>Estado del Resultado Integral</b><br><span class="nota">Por el período: ${per} · (expresado en colones costarricenses ₡)</span></p>`;
+ h+='<table>';
+ h+=`<tr class="total"><td>Ingresos de actividades ordinarias (servicios)</td><td class="num"></td></tr>`;
+ r.detI.forEach(x=>h+=`<tr><td>&nbsp;&nbsp;${x[0]}</td><td class="num">${fmt(x[1])}</td></tr>`);
+ h+=`<tr class="total"><td>Total ingresos</td><td class="num">${fmt(r.ingresos)}</td></tr>`;
+ h+=`<tr><td>(−) Costo de los servicios prestados</td><td class="num"></td></tr>`;
+ r.detC.forEach(x=>h+=`<tr><td>&nbsp;&nbsp;${x[0]}</td><td class="num">(${fmt(x[1])})</td></tr>`);
+ h+=`<tr class="total"><td>Total costo de servicios</td><td class="num">(${fmt(r.costos)})</td></tr>`;
+ h+=`<tr class="total"><td>= UTILIDAD BRUTA</td><td class="num">${fmt(r.utilBruta)}</td></tr>`;
+ h+=`<tr><td>(−) Gastos de operación</td><td class="num"></td></tr>`;
+ r.detG.forEach(x=>h+=`<tr><td>&nbsp;&nbsp;${x[0]}</td><td class="num">(${fmt(x[1])})</td></tr>`);
+ h+=`<tr class="total"><td>Total gastos de operación</td><td class="num">(${fmt(r.gastos)})</td></tr>`;
+ h+=`<tr class="total"><td>= RESULTADO ANTES DE IMPUESTO SOBRE LA RENTA</td><td class="num">${fmt(r.utilAntesImp)}</td></tr>`;
+ h+=`<tr><td>(−) Impuesto sobre la renta</td><td class="num">(${fmt(r.impuesto)})</td></tr>`;
+ h+=`<tr class="total"><td>= RESULTADO DEL EJERCICIO (Utilidad / Pérdida neta)</td><td class="num">${fmt(r.utilNeta)}</td></tr>`;
+ h+='</table>';
+ h+=`<div class="kpi"><div><b>${fmt(r.ingresos)}</b><span>Ingresos</span></div><div><b>${fmt(r.costos)}</b><span>Costo de servicios</span></div><div><b>${fmt(r.utilBruta)}</b><span>Utilidad bruta</span></div><div><b>${fmt(r.utilAntesImp)}</b><span>Utilidad antes de impuesto</span></div><div><b>${fmt(r.utilNeta)}</b><span>Resultado del ejercicio</span></div></div>`;
+ document.getElementById('estResultados').innerHTML=h;
+}
+function renderEstadoSituacion(){
+ const map=saldosPorCuenta(['operativo','ajuste']);
+ const r=calcResultados();
+ const nom=state.empresa||'(Empresa de servicios)';const per=state.periodo||'(período)';
+ const acC=[],acNC=[],paC=[],paNC=[],pat=[];
+ let tAcC=0,tAcNC=0,tPaC=0,tPaNC=0,tPat=0;
+ Object.keys(map).forEach(cod=>{const c=cuentaPorCod(cod);if(!c)return;let s=map[cod].debe-map[cod].haber;
+   if(c.tipo==='activo'){
+     // saldo deudor (s) suma; cuenta de valuación (contra) tiene saldo acreedor (s<0) y resta
+     if(s!==0){if(c.grupo==='no_corriente'){acNC.push([c.nom,s]);tAcNC+=s;}else{acC.push([c.nom,s]);tAcC+=s;}}
+   }
+   if(c.tipo==='pasivo'){const v=-s;if(v!==0){if(c.grupo==='no_corriente'){paNC.push([c.nom,v]);tPaNC+=v;}else{paC.push([c.nom,v]);tPaC+=v;}}}
+   if(c.tipo==='patrimonio'){const v=-s;if(v!==0&&cod!=='3201'&&cod!=='3202'){pat.push([c.nom,v]);tPat+=v;}}
+ });
+ // Resultado del ejercicio: si no se cerró, se agrega como línea de patrimonio
+ const result3201=map['3201']?-(map['3201'].debe-map['3201'].haber):0;
+ const utilParaPat = Math.abs(result3201)>0.005 ? result3201 : r.utilNeta;
+ pat.push(['Resultado del ejercicio',utilParaPat]);tPat+=utilParaPat;
+ const tAct=tAcC+tAcNC;const tPasPat=tPaC+tPaNC+tPat;
+ let h=`<h3 style="text-align:center;margin-top:0">${nom}</h3><p style="text-align:center;margin:0 0 10px"><b>Estado de Situación Financiera</b><br><span class="nota">Al cierre del período: ${per} · (expresado en colones costarricenses ₡)</span></p>`;
+ h+='<div class="grid2">';
+ // ACTIVOS
+ h+='<table><tr><th colspan="2">ACTIVOS</th></tr>';
+ h+='<tr class="total"><td>Activo corriente</td><td class="num"></td></tr>';
+ acC.forEach(x=>h+=`<tr><td>&nbsp;&nbsp;${x[0]}</td><td class="num">${fmt(x[1])}</td></tr>`);
+ h+=`<tr class="total"><td>Total activo corriente</td><td class="num">${fmt(tAcC)}</td></tr>`;
+ h+='<tr class="total"><td>Activo no corriente</td><td class="num"></td></tr>';
+ acNC.forEach(x=>h+=`<tr><td>&nbsp;&nbsp;${x[0]}</td><td class="num">${x[0].toLowerCase().includes('deprec')?'('+fmt(Math.abs(x[1]))+')':fmt(x[1])}</td></tr>`);
+ h+=`<tr class="total"><td>Total activo no corriente</td><td class="num">${fmt(tAcNC)}</td></tr>`;
+ h+=`<tr class="total"><td>TOTAL ACTIVOS</td><td class="num">${fmt(tAct)}</td></tr></table>`;
+ // PASIVO + PATRIMONIO
+ h+='<table><tr><th colspan="2">PASIVOS Y PATRIMONIO</th></tr>';
+ h+='<tr class="total"><td>Pasivo corriente</td><td class="num"></td></tr>';
+ paC.forEach(x=>h+=`<tr><td>&nbsp;&nbsp;${x[0]}</td><td class="num">${fmt(x[1])}</td></tr>`);
+ h+=`<tr class="total"><td>Total pasivo corriente</td><td class="num">${fmt(tPaC)}</td></tr>`;
+ if(tPaNC){h+='<tr class="total"><td>Pasivo no corriente</td><td class="num"></td></tr>';paNC.forEach(x=>h+=`<tr><td>&nbsp;&nbsp;${x[0]}</td><td class="num">${fmt(x[1])}</td></tr>`);h+=`<tr class="total"><td>Total pasivo no corriente</td><td class="num">${fmt(tPaNC)}</td></tr>`;}
+ h+=`<tr class="total"><td>TOTAL PASIVOS</td><td class="num">${fmt(tPaC+tPaNC)}</td></tr>`;
+ h+='<tr class="total"><td>Patrimonio</td><td class="num"></td></tr>';
+ pat.forEach(x=>h+=`<tr><td>&nbsp;&nbsp;${x[0]}</td><td class="num">${fmt(x[1])}</td></tr>`);
+ h+=`<tr class="total"><td>Total patrimonio</td><td class="num">${fmt(tPat)}</td></tr>`;
+ h+=`<tr class="total"><td>TOTAL PASIVOS + PATRIMONIO</td><td class="num">${fmt(tPasPat)}</td></tr></table>`;
+ h+='</div>';
+ const eq=Math.abs(tAct-tPasPat)<0.01;
+ h+=`<p class="estado-equil" style="margin-top:12px">${eq?'<span class="ok-msg">✔ Ecuación contable equilibrada: Activo = Pasivo + Patrimonio ('+fmt(tAct)+').</span>':'<span class="err-msg">✗ La ecuación contable no cuadra. Diferencia: '+fmt(Math.abs(tAct-tPasPat))+'. Revise ajustes/cierre.</span>'}</p>`;
+ document.getElementById('estSituacion').innerHTML=h;
+}
+
+/* ============ INDICADORES (KPI) ============ */
+function computeSituacionTotales(){
+ const map=saldosPorCuenta(['operativo','ajuste']);
+ let acC=0,acNC=0,paC=0,paNC=0,pat=0;
+ Object.keys(map).forEach(cod=>{const c=cuentaPorCod(cod);if(!c)return;const s=map[cod].debe-map[cod].haber;
+   if(c.tipo==='activo'){if(c.grupo==='no_corriente')acNC+=s;else acC+=s;}
+   else if(c.tipo==='pasivo'){if(c.grupo==='no_corriente')paNC+=-s;else paC+=-s;}
+   else if(c.tipo==='patrimonio'&&cod!=='3201'&&cod!=='3202')pat+=-s;
+ });
+ const r=calcResultados();
+ const result3201=map['3201']?-(map['3201'].debe-map['3201'].haber):0;
+ pat+=Math.abs(result3201)>0.005?result3201:r.utilNeta;
+ return {acC,acNC,act:acC+acNC,paC,paNC,pas:paC+paNC,pat};
+}
+// Clasifica un valor numérico: dir='hi' (mayor es mejor) o 'lo' (menor es mejor); g=umbral verde, y=umbral amarillo
+function clasif(v,dir,g,y){
+ if(v===null||v===undefined||isNaN(v))return ['—','gris'];
+ if(dir==='hi'){ if(v>=g)return['Óptimo','verde']; if(v>=y)return['Aceptable','amarillo']; return['Crítico','rojo']; }
+ if(dir==='lo'){ if(v<=g)return['Óptimo','verde']; if(v<=y)return['Aceptable','amarillo']; return['Crítico','rojo']; }
+ return ['Informativo','gris'];
+}
+function tablaKPI(filas){
+ // filas: [indicador, formula, valorDisplay, [estado,clase], interpretacion]
+ let h='<table><tr><th>Indicador</th><th>Fórmula</th><th class="num">Valor</th><th>Valoración</th><th>Interpretación</th></tr>';
+ filas.forEach(f=>{const s=f[3]||['—','gris'];
+   h+=`<tr><td><b>${f[0]}</b></td><td class="nota" style="font-style:normal">${f[1]}</td><td class="num"><b>${f[2]}</b></td><td><span class="sem ${s[1]}">${s[0]}</span></td><td class="nota" style="font-style:normal">${f[4]}</td></tr>`;});
+ h+='</table>';return h;
+}
+function renderKPIs(){
+ const map=saldosPorCuenta(['operativo','ajuste']);
+ const bal=cod=>map[cod]?(map[cod].debe-map[cod].haber):0;
+ const r=calcResultados();
+ const s=computeSituacionTotales();
+ const ing=r.ingresos, cos=r.costos, gas=r.gastos, ub=r.utilBruta, uai=r.utilAntesImp, un=r.utilNeta;
+ const mod=bal('5101'), sumc=bal('5102');
+ const pct=(n,d)=>d?((n/d*100).toLocaleString('es-CR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %'):'—';
+ const rat=(n,d)=>d?((n/d).toLocaleString('es-CR',{minimumFractionDigits:2,maximumFractionDigits:2})):'—';
+ const cap=s.acC-s.paC;
+ // Comprobación del IVA (movimientos brutos: débito de ventas en 2102 haber; crédito de compras en 1105 debe)
+ const ivaDeb=map['2102']?map['2102'].haber:0;
+ const ivaCre=map['1105']?map['1105'].debe:0;
+ const ivaNeto=ivaDeb-ivaCre;
+ const cont=document.getElementById('ivaComprob');
+ if(cont){
+   if(!ivaDeb && !ivaCre){cont.innerHTML='<p class="nota">No hay IVA registrado en el período.</p>';}
+   else{
+     const etq=ivaNeto>=0?'IVA POR PAGAR (saldo a favor del fisco)':'CRÉDITO FISCAL A FAVOR (se arrastra al período siguiente)';
+     cont.innerHTML='<table>'+
+      '<tr><th>Concepto</th><th class="num">Importe ₡</th></tr>'+
+      `<tr><td>IVA débito fiscal — generado por ventas/ingresos</td><td class="num">${fmt(ivaDeb)}</td></tr>`+
+      `<tr><td>(−) IVA crédito fiscal — soportado en compras/gastos</td><td class="num">(${fmt(ivaCre)})</td></tr>`+
+      `<tr class="total"><td>= ${etq}</td><td class="num">${fmt(Math.abs(ivaNeto))}</td></tr>`+
+      '</table>';
+   }
+ }
+ if(!ing&&!cos&&!gas){
+   const vac='<p class="nota">Registre asientos o cargue un ejemplo para calcular los indicadores.</p>';
+   document.getElementById('kpiResumen').innerHTML='';document.getElementById('kpiFin').innerHTML=vac;document.getElementById('kpiCostos').innerHTML='';return;
+ }
+ // valores numéricos (porcentajes y razones); null si no se puede calcular
+ const vMB=ing?ub/ing*100:null, vMO=ing?uai/ing*100:null, vMN=ing?un/ing*100:null,
+       vROA=s.act?un/s.act*100:null, vROE=s.pat?un/s.pat*100:null,
+       vLIQ=s.paC?s.acC/s.paC:null, vEND=s.act?s.pas/s.act*100:null, vAUT=s.act?s.pat/s.act*100:null,
+       vCI=ing?cos/ing*100:null, vMODI=ing?mod/ing*100:null, vSUMI=ing?sumc/ing*100:null,
+       vMODC=cos?mod/cos*100:null, vSUMC=cos?sumc/cos*100:null, vGI=ing?gas/ing*100:null,
+       vEFI=ing?(cos+gas)/ing*100:null, vPROD=mod?ing/mod:null, vCOL=ing?cos/ing:null;
+ // Resumen
+ const res=(disp,sem,lab)=>`<div><b>${disp}</b><span><span class="sem ${sem[1]}" style="margin-bottom:4px">${sem[0]}</span><br>${lab}</span></div>`;
+ document.getElementById('kpiResumen').innerHTML=
+  res(pct(ub,ing),clasif(vMB,'hi',40,20),'Margen bruto')+
+  res(pct(un,ing),clasif(vMN,'hi',10,3),'Margen neto')+
+  res(pct(cos,ing),clasif(vCI,'lo',50,70),'Costo de servicios / Ingresos')+
+  res(rat(s.acC,s.paC),clasif(vLIQ,'hi',1.5,1.0),'Liquidez corriente')+
+  res(pct(un,s.pat),clasif(vROE,'hi',15,5),'ROE');
+ // Financieros
+ const fin=[
+  ["Margen bruto","Utilidad bruta / Ingresos",pct(ub,ing),clasif(vMB,'hi',40,20),"Porción del ingreso que queda tras el costo del servicio."],
+  ["Margen operativo","Resultado antes de impuesto / Ingresos",pct(uai,ing),clasif(vMO,'hi',15,5),"Rentabilidad de la operación antes de impuestos."],
+  ["Margen neto","Utilidad neta / Ingresos",pct(un,ing),clasif(vMN,'hi',10,3),"Ganancia final por cada colón de ingreso."],
+  ["Rentabilidad del activo (ROA)","Utilidad neta / Activo total",pct(un,s.act),clasif(vROA,'hi',10,4),"Eficiencia con que los activos generan utilidad."],
+  ["Rentabilidad del patrimonio (ROE)","Utilidad neta / Patrimonio",pct(un,s.pat),clasif(vROE,'hi',15,5),"Rendimiento para los socios."],
+  ["Liquidez corriente","Activo corriente / Pasivo corriente",rat(s.acC,s.paC),clasif(vLIQ,'hi',1.5,1.0),"Veces que el activo corriente cubre el pasivo corriente (ideal &gt; 1)."],
+  ["Capital de trabajo","Activo corriente − Pasivo corriente","₡ "+fmt(cap), (cap>0?['Positivo','verde']:(cap===0?['Límite','amarillo']:['Negativo','rojo'])),"Recursos disponibles para operar a corto plazo."],
+  ["Razón de endeudamiento","Pasivo total / Activo total",pct(s.pas,s.act),clasif(vEND,'lo',40,60),"Proporción del activo financiada con deuda."],
+  ["Autonomía financiera","Patrimonio / Activo total",pct(s.pat,s.act),clasif(vAUT,'hi',50,30),"Proporción del activo financiada por los socios."],
+ ];
+ document.getElementById('kpiFin').innerHTML=tablaKPI(fin);
+ // Costos
+ const costoTotalOp=cos+gas;
+ const costos=[
+  ["Costo de servicios / Ingresos","Costo de los servicios / Ingresos",pct(cos,ing),clasif(vCI,'lo',50,70),"Peso del costo directo del servicio en la facturación."],
+  ["Costo de mano de obra directa / Ingresos","MOD (cta. 5101) / Ingresos",pct(mod,ing),clasif(vMODI,'lo',40,60),"Intensidad de la mano de obra sobre el ingreso."],
+  ["Suministros consumidos / Ingresos","Suministros (cta. 5102) / Ingresos",pct(sumc,ing),clasif(vSUMI,'lo',15,30),"Peso de los materiales en el ingreso."],
+  ["Participación de la MOD en el costo","MOD / Costo total del servicio",pct(mod,cos),['Informativo','gris'],"Cuánto del costo del servicio es mano de obra."],
+  ["Participación de suministros en el costo","Suministros / Costo total del servicio",pct(sumc,cos),['Informativo','gris'],"Cuánto del costo del servicio son materiales."],
+  ["Gastos de operación / Ingresos","Gastos de operación / Ingresos",pct(gas,ing),clasif(vGI,'lo',25,40),"Peso de los gastos administrativos y de ventas."],
+  ["Índice de eficiencia operativa","(Costo + Gastos de operación) / Ingresos",pct(costoTotalOp,ing),clasif(vEFI,'lo',70,90),"Costo total para generar el ingreso (menor es mejor)."],
+  ["Productividad de la mano de obra","Ingresos / MOD",rat(ing,mod),clasif(vPROD,'hi',2,1.2),"Colones de ingreso por cada colón de mano de obra directa."],
+  ["Costo por colón de ingreso","Costo de servicios / Ingresos",rat(cos,ing),clasif(vCOL,'lo',0.50,0.70),"Costo directo incurrido por cada ₡1 facturado."],
+ ];
+ document.getElementById('kpiCostos').innerHTML=tablaKPI(costos);
+}
+
+/* ============ RENDER GLOBAL ============ */
+function renderAll(){renderPlan();renderDiario();renderMayor();renderBalance();renderAjustesCierre();renderEstadoResultados();renderEstadoSituacion();renderKPIs();renderDeclaraciones();guardar();}
+
+/* ============ EJEMPLOS PRECARGADOS (SELECCIONABLES) ============ */
+const L=(cuenta,debe,haber)=>({cuenta,debe,haber});
+const EJEMPLOS={
+ andina:{
+  nombre:"Despacho contable ANDINA S.A.",
+  empresa:"Servicios Profesionales Contables ANDINA S.A.",
+  periodo:"período fiscal 2026 (al 31 de diciembre de 2026)",
+  overrides:{},
+  asientos:[
+   {f:"2026-01-02",g:"Aporte inicial de los socios en efectivo",t:"operativo",l:[L("1101",15000000,0),L("3101",0,15000000)]},
+   {f:"2026-01-15",g:"Compra de equipo de cómputo al contado (₡4.000.000 + IVA 13% ₡520.000)",t:"operativo",l:[L("1201",4000000,0),L("1105",520000,0),L("1101",0,4520000)]},
+   {f:"2026-02-01",g:"Compra de suministros a crédito (₡2.000.000 + IVA 13% ₡260.000)",t:"operativo",l:[L("1103",2000000,0),L("1105",260000,0),L("2101",0,2260000)]},
+   {f:"2026-02-03",g:"Pago anticipado de arriendo del local (₡1.200.000 + IVA 13% ₡156.000)",t:"operativo",l:[L("1104",1200000,0),L("1105",156000,0),L("1101",0,1356000)]},
+   {f:"2026-06-30",g:"Prestación de servicios profesionales al contado (₡12.000.000 + IVA débito 13% ₡1.560.000)",t:"operativo",l:[L("1101",13560000,0),L("4101",0,12000000),L("2102",0,1560000)]},
+   {f:"2026-09-30",g:"Prestación de servicios profesionales a crédito (₡8.000.000 + IVA débito 13% ₡1.040.000)",t:"operativo",l:[L("1102",9040000,0),L("4101",0,8000000),L("2102",0,1040000)]},
+   {f:"2026-10-15",g:"Pago de honorarios al personal técnico (mano de obra directa del servicio)",t:"operativo",l:[L("5101",7000000,0),L("1101",0,7000000)]},
+   {f:"2026-11-15",g:"Pago de sueldos administrativos",t:"operativo",l:[L("6101",2000000,0),L("1101",0,2000000)]},
+   {f:"2026-11-30",g:"Pago de servicios básicos (₡300.000 + IVA 13% ₡39.000)",t:"operativo",l:[L("6104",300000,0),L("1105",39000,0),L("1101",0,339000)]},
+   {f:"2026-12-15",g:"Cobro parcial a clientes",t:"operativo",l:[L("1101",5000000,0),L("1102",0,5000000)]},
+   {f:"2026-12-31",g:"Ajuste: consumo de suministros incorporados a la prestación del servicio",t:"ajuste",l:[L("5102",1500000,0),L("1103",0,1500000)]},
+   {f:"2026-12-31",g:"Ajuste: devengo del arriendo del período",t:"ajuste",l:[L("6102",1200000,0),L("1104",0,1200000)]},
+   {f:"2026-12-31",g:"Ajuste: depreciación equipo de cómputo (₡4.000.000 / 8 años, NIIF PYMES Secc.17)",t:"ajuste",l:[L("6103",500000,0),L("1202",0,500000)]},
+   {f:"2026-12-31",g:"Liquidación del IVA: aplicación del crédito fiscal contra el débito fiscal",t:"ajuste",l:[L("2102",975000,0),L("1105",0,975000)]},
+   {f:"2026-12-31",g:"Ajuste: provisión del impuesto sobre la renta 2026 (tramos personas jurídicas)",t:"ajuste",l:[L("6105",468950,0),L("2104",0,468950)]}
+  ]
+ },
+ contasoluciones:{
+  nombre:"Asesores CONTASOLUCIONES S.A.",
+  empresa:"Asesores Contables y Tributarios CONTASOLUCIONES S.A.",
+  periodo:"período fiscal 2026 (al 31 de diciembre de 2026)",
+  overrides:{"1201":"Equipo de cómputo y mobiliario","1202":"Depreciación acumulada - equipo y mobiliario","4101":"Ingresos por servicios contables y tributarios","5101":"Costo de servicios - honorarios del personal contable","5102":"Costo de servicios - papelería y suministros consumidos"},
+  asientos:[
+   {f:"2026-01-03",g:"Constitución de la sociedad; los socios aportan efectivo",t:"operativo",l:[L("1101",10000000,0),L("3101",0,10000000)]},
+   {f:"2026-01-20",g:"Compra de equipo de cómputo y mobiliario al contado (₡4.800.000 + IVA 13% ₡624.000)",t:"operativo",l:[L("1201",4800000,0),L("1105",624000,0),L("1101",0,5424000)]},
+   {f:"2026-02-05",g:"Compra de papelería y suministros a crédito (₡1.200.000 + IVA 13% ₡156.000)",t:"operativo",l:[L("1103",1200000,0),L("1105",156000,0),L("2101",0,1356000)]},
+   {f:"2026-02-10",g:"Pago anticipado del arriendo de la oficina (₡1.800.000 + IVA 13% ₡234.000)",t:"operativo",l:[L("1104",1800000,0),L("1105",234000,0),L("1101",0,2034000)]},
+   {f:"2026-05-31",g:"Servicios contables y tributarios al contado (₡10.000.000 + IVA débito 13% ₡1.300.000)",t:"operativo",l:[L("1101",11300000,0),L("4101",0,10000000),L("2102",0,1300000)]},
+   {f:"2026-08-31",g:"Servicios contables a crédito (₡8.000.000 + IVA débito 13% ₡1.040.000)",t:"operativo",l:[L("1102",9040000,0),L("4101",0,8000000),L("2102",0,1040000)]},
+   {f:"2026-10-10",g:"Pago de honorarios a los contadores asignados a clientes (mano de obra directa)",t:"operativo",l:[L("5101",6000000,0),L("1101",0,6000000)]},
+   {f:"2026-11-10",g:"Pago de sueldos administrativos",t:"operativo",l:[L("6101",2400000,0),L("1101",0,2400000)]},
+   {f:"2026-11-28",g:"Pago de servicios básicos - electricidad e internet (₡500.000 + IVA 13% ₡65.000)",t:"operativo",l:[L("6104",500000,0),L("1105",65000,0),L("1101",0,565000)]},
+   {f:"2026-12-20",g:"Cobro parcial a clientes",t:"operativo",l:[L("1101",5000000,0),L("1102",0,5000000)]},
+   {f:"2026-12-31",g:"Ajuste: consumo de papelería y suministros en la prestación del servicio",t:"ajuste",l:[L("5102",900000,0),L("1103",0,900000)]},
+   {f:"2026-12-31",g:"Ajuste: devengo del arriendo de la oficina del período",t:"ajuste",l:[L("6102",1800000,0),L("1104",0,1800000)]},
+   {f:"2026-12-31",g:"Ajuste: depreciación equipo y mobiliario (₡4.800.000 / 8 años, NIIF PYMES Secc.17)",t:"ajuste",l:[L("6103",600000,0),L("1202",0,600000)]},
+   {f:"2026-12-31",g:"Liquidación del IVA: aplicación del crédito fiscal contra el débito fiscal",t:"ajuste",l:[L("2102",1079000,0),L("1105",0,1079000)]},
+   {f:"2026-12-31",g:"Ajuste: provisión del impuesto sobre la renta 2026 (tramos personas jurídicas)",t:"ajuste",l:[L("6105",298950,0),L("2104",0,298950)]}
+  ]
+ }
+};
+function toggleMenuEj(e){if(e)e.stopPropagation();document.getElementById('menuEj').classList.toggle('abierto');}
+document.addEventListener('click',function(e){const m=document.getElementById('menuEj');if(m&&m.classList.contains('abierto')&&!e.target.closest('.menu-ej'))m.classList.remove('abierto');});
+function cargarEjemplo(key){
+ const m=document.getElementById('menuEj');if(m)m.classList.remove('abierto');
+ key=key||'andina';
+ const ej=EJEMPLOS[key]||EJEMPLOS.andina;
+ if(state.asientos.length && !confirm('Esto reemplazará los datos actuales con el ejemplo seleccionado. ¿Continuar?'))return;
+ const cuentas=JSON.parse(JSON.stringify(PLAN_BASE));
+ Object.keys(ej.overrides||{}).forEach(cod=>{const c=cuentas.find(x=>x.cod===cod);if(c)c.nom=ej.overrides[cod];});
+ state.cuentas=cuentas;
+ state.fiscal={};
+ state.empresa=ej.empresa;
+ state.periodo=ej.periodo;
+ state.asientos=ej.asientos.map(a=>({id:Math.floor(Math.random()*1e9),fecha:a.f,glosa:a.g,tipo:a.t,lineas:a.l.map(x=>({cuenta:x.cuenta,debe:x.debe,haber:x.haber}))}));
+ state.asientos.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ document.getElementById('nomEmpresa').value=state.empresa;document.getElementById('periodo').value=state.periodo;
+ document.getElementById('asFecha').value="2026-12-31";
+ lineasTmp=[];guardar();renderAll();renderLineas();
+ alert('Ejemplo cargado: '+ej.empresa+'\n(en colones ₡, con IVA 13% e impuesto sobre la renta por tramos 2026).\nRecorra las pestañas 3 a 7 para ver el ciclo contable completo; en la pestaña 6 puede generar los asientos de cierre.');
+}
+
+/* ============ LIMPIAR ============ */
+function limpiarTodo(){
+ if(!confirm('¿Está seguro de borrar TODOS los datos (asientos, empresa y período)? El plan de cuentas base se restablecerá.'))return;
+ state={empresa:"",periodo:"",cuentas:JSON.parse(JSON.stringify(PLAN_BASE)),asientos:[],fiscal:{}};
+ setFiscalInputs();
+ lineasTmp=[];
+ document.getElementById('nomEmpresa').value="";document.getElementById('periodo').value="";document.getElementById('asGlosa').value="";document.getElementById('asFecha').value="";
+ localStorage.removeItem(LS);guardar();renderAll();renderLineas();
+ alert('Todo limpio. Puede comenzar un nuevo ejercicio.');
+}
+
+/* ============ EXPORTAR / IMPORTAR ============ */
+function exportar(){guardar();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='contabilidad_servicios_'+(state.empresa||'ejercicio').replace(/\s+/g,'_').slice(0,30)+'.json';a.click();}
+function importar(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d&&Array.isArray(d.asientos)){
+   state=d;
+   if(!Array.isArray(state.cuentas)||!state.cuentas.length)state.cuentas=JSON.parse(JSON.stringify(PLAN_BASE));
+   if(!state.fiscal||typeof state.fiscal!=='object')state.fiscal={};
+   state.asientos=state.asientos.filter(a=>a&&Array.isArray(a.lineas)).map(a=>({id:a.id||(Date.now()+Math.floor(Math.random()*100000)),fecha:a.fecha||'',glosa:a.glosa||'',tipo:a.tipo||'operativo',lineas:a.lineas.filter(l=>l&&l.cuenta).map(l=>({cuenta:l.cuenta,debe:parseFloat(l.debe)||0,haber:parseFloat(l.haber)||0}))}));
+   document.getElementById('nomEmpresa').value=state.empresa||"";document.getElementById('periodo').value=state.periodo||"";
+   guardar();renderAll();renderLineas();alert('Datos importados correctamente.');
+ }else alert('Archivo no válido: no contiene asientos.');}catch(err){alert('Error al leer el archivo: '+err.message);}};r.readAsText(f);e.target.value='';}
+
+/* ============ INICIO ============ */
+cargar();initNav();renderReferencias();renderLineas();renderAll();
+document.getElementById('nomEmpresa').addEventListener('input',()=>{guardar();renderEstadoResultados();renderEstadoSituacion();});
+document.getElementById('periodo').addEventListener('input',()=>{guardar();renderEstadoResultados();renderEstadoSituacion();});
+</script>
+</body>
+</html>
